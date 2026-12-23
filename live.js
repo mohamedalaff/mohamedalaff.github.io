@@ -84,7 +84,7 @@ addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/inne
 document.addEventListener('pointerleave',()=>{still=9});
 addEventListener('pointerdown',e=>{if(on&&ps<.03&&!e.target.closest('a,button')){sm=1.6;br=7;nb=0}},{passive:true});
 /* every visit starts on the hero: a remembered scroll position is undone until the visitor moves by hand */
-try{history.scrollRestoration='manual'}catch(e){}let hand=!!location.hash;for(const n of['wheel','touchstart','pointerdown','keydown'])addEventListener(n,()=>{hand=true},{passive:true,capture:true});
+try{history.scrollRestoration='manual'}catch(e){}let hand=!!location.hash||!!window.BACK;for(const n of['wheel','touchstart','pointerdown','keydown'])addEventListener(n,()=>{hand=true},{passive:true,capture:true});
 const top0=()=>{if(!hand&&!test&&scrollY>0)scrollTo({top:0,behavior:'instant'})};let tn=0;const tm=setInterval(()=>{top0();if(hand||++tn>40)clearInterval(tm)},100);addEventListener('load',top0);
 const prog=()=>{if(window.phA!==undefined)return clamp(phA+1);const r=intro.getBoundingClientRect();return r.height>50?clamp(-r.top/r.height):0};
 const inv=(a,b,c,d,e,f)=>{const D=a*d-b*c;return[[d/D,-c/D,(c*f-d*e)/D],[-b/D,a/D,(b*e-a*f)/D]]};

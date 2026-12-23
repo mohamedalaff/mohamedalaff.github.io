@@ -153,12 +153,20 @@ dialog iframe{width:min(100%,calc(74vh*var(--ar,1.778)));aspect-ratio:var(--ar,1
 <style>@media(max-width:379px){header nav>*{padding:0 9px!important;font-size:12.5px!important}header>a{font-size:14.5px!important}#live .hl p{font-size:16px!important}.world h2{font-size:18px!important}.tg{font-size:18px!important}}@media(max-height:480px) and (min-aspect-ratio:3/2){header{padding-block:8px!important}#tl button{height:34px!important;font-size:12px!important;padding:0 8px!important}#tl{padding-bottom:8px!important}.world>div{padding-bottom:52px!important}.world h2{font-size:17px!important}.world p{font-size:12.5px!important}.sp button{width:40px!important;height:40px!important}.tg{font-size:17px!important;padding:4px 9px!important}.tg svg{width:24px!important;height:16px!important}#contact h2{font-size:34px!important;max-width:none!important}#contact{padding-block:56px 24px!important;min-height:calc(100lvh - 40px)!important}footer{padding-block:12px 16px!important}#contact>p,#contact div{margin-top:14px!important}#live .hl p{font-size:16px!important}}.flat #set,.flat #room,.flat #tl,.flat .tg{display:none!important}.flat .s{height:auto!important}.flat .s>div{height:auto!important;position:relative!important;padding-block:96px 56px!important}.flat .s h2,.flat .s p{opacity:1!important}</style>
 <style>.ph #set{height:100vh;height:100lvh;bottom:auto}.ph:not(.flat) .s:not(.hero)>div{position:fixed!important;top:0;left:0;right:0;height:100vh!important;height:100svh!important;visibility:hidden}.ph.lv #intro{height:400vh}.ph.lv .s.hero{height:290vh}.ph:not(.flat) .s:not(.hero):not(.world){height:300vh!important}.ph:not(.flat) .s[data-n=Skills]{height:210vh!important}.ph:not(.flat) .world{height:360vh}</style>
 <style>.eg{display:none}.ph .eg{display:block;position:fixed;left:0;right:0;width:100%;height:6px;z-index:6}.ph header{transition:color .4s,opacity .25s}.et{top:0}.eb{bottom:0}</style>
+<script>(()=>{const G=[],o=HTMLCanvasElement.prototype.getContext,ss=k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},st=(k,v)=>{try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v);return true}catch(e){return false}},now=Date.now(),no=now-(+ss('gl0')||0)<6e5;let away=false,busy=false;
+HTMLCanvasElement.prototype.getContext=function(t,...a){if(!/webgl/.test(t))return o.call(this,t,...a);if(no)return null;const g=o.call(this,t,...a);if(g&&!G.includes(g))G.push(g);return g};
+const b=ss('glp');st('glp',null);window.BACK=+b||0;
+const again=n=>{if(busy)return;busy=true;let c=(ss('gln')||'0,0').split(',').map(Number);c=n?[Date.now()-c[1]<9e4?c[0]+1:1,Date.now()]:c;if(c[0]>3){if(!st('gl0',Date.now()))return;c=[0,0]}if(!st('gln',c.join()))return;if(scrollY>50)st('glp',Math.round(scrollY));location.reload()};
+window.GLlost=()=>G.filter(g=>g.isContextLost()).length;
+addEventListener('pagehide',()=>{away=true;if(scrollY>50)window.KEEP=scrollY;G.forEach(g=>{const e=g.getExtension('WEBGL_lose_context');if(e&&!g.isContextLost())e.loseContext()})});
+addEventListener('pageshow',e=>{if(e.persisted)again(false)});
+setInterval(()=>{if(!away&&!document.hidden&&G.length&&GLlost())again(true)},600)})()</script>
 <script src="livedata.js?v=2c203b8e"></script>
-<script src="live.js?v=10cee2c2"></script>
+<script src="live.js?v=1c3630e1"></script>
 <script src="img.js?v=c590816b"></script>
 <script src="img2.js?v=fe825fc0"></script>
 <script src="three.min.js?v=eb854986"></script>
 <script src="guydata.js?v=a8b0d42b"></script>
 <script src="guy.js?v=03078831"></script>
-<script src="site.js?v=35fa95f4"></script>
+<script src="site.js?v=45837eb0"></script>
 </body></html>
