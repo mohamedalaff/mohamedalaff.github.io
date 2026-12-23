@@ -120,7 +120,7 @@ const grain=document.createElement('canvas');grain.width=grain.height=512;{const
 const TW=1400,TH=1820,INK=['#fff','#fff','#fff','#fff','#14222a','#2a0f08'],SX=i=>S[i];
 const HAND=['','nice to meet you','frame by frame','@mohamed_alaff','right now','all in one'];
 function wrap(x,t,w){const o=[];let l='';for(const k of t.split(' ')){const n=l?l+' '+k:k;if(x.measureText(n).width>w&&l){o.push(l);l=k}else l=n}o.push(l);return o}
-function paintPage(x,i,left,text){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.fillStyle=PAGE[i];x.fillRect(0,0,TW,TH);
+function paintPage(x,i,left,text){x.setTransform(PQ,0,0,PQ,0,0);x.globalAlpha=1;x.fillStyle=PAGE[i];x.fillRect(0,0,TW,TH);
  const g=x.createLinearGradient(left?TW:0,0,left?TW-260:260,0);g.addColorStop(0,'#0000004d');g.addColorStop(.35,'#00000016');g.addColorStop(1,'#0000');x.fillStyle=g;x.fillRect(0,0,TW,TH);
  x.strokeStyle=INK[i];x.globalAlpha=.28;x.lineWidth=3;x.setLineDash([18,14]);x.strokeRect(60,60,TW-120,TH-120);x.setLineDash([]);x.globalAlpha=1;
  if(left&&text){const s=SX(i).querySelector('h2').textContent,p=SX(i).querySelector('p');x.fillStyle=INK[i];x.textBaseline='alphabetic';x.save();x.translate(0,0);x.scale(1,1.42);
@@ -129,10 +129,10 @@ function paintPage(x,i,left,text){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.
   if(p){x.font='500 58px Archivo,Arial';y+=8;x.globalAlpha=.93;for(const l of wrap(x,p.textContent,1150)){x.fillText(l,130,y);y+=76}}
   x.restore();x.globalAlpha=1}
  const pt=x.createPattern(grain,'repeat');x.fillStyle=pt;x.fillRect(0,0,TW,TH)}
-const mkTex=()=>{const t=canvas(TW,TH,()=>{});t.anisotropy=R.capabilities.getMaxAnisotropy();return t};
+const PQ=TCH?.5:1;const mkTex=()=>{const t=canvas(TW*PQ,TH*PQ,()=>{});t.anisotropy=R.capabilities.getMaxAnisotropy();return t};
 const LT=[],RT=[];for(let i=1;i<6;i++){LT[i]=mkTex();LT[i].wrapS=T.RepeatWrapping;LT[i].repeat.x=-1;LT[i].offset.x=1;RT[i]=mkTex()}
 const cover=mkTex();
-function paintCover(){const x=cover.x;x.fillStyle='#17171a';x.fillRect(0,0,TW,TH);x.globalAlpha=.5;for(let i=0;i<TW;i+=5){x.fillStyle=i%2?'#ffffff0a':'#0000002a';x.fillRect(i,0,2,TH)}for(let i=0;i<TH;i+=5){x.fillStyle=i%2?'#ffffff0a':'#0000002a';x.fillRect(0,i,TW,2)}x.globalAlpha=1;
+function paintCover(){const x=cover.x;x.setTransform(PQ,0,0,PQ,0,0);x.fillStyle='#17171a';x.fillRect(0,0,TW,TH);x.globalAlpha=.5;for(let i=0;i<TW;i+=5){x.fillStyle=i%2?'#ffffff0a':'#0000002a';x.fillRect(i,0,2,TH)}for(let i=0;i<TH;i+=5){x.fillStyle=i%2?'#ffffff0a':'#0000002a';x.fillRect(0,i,TW,2)}x.globalAlpha=1;
  x.fillStyle='#0004';x.fillRect(0,0,130,TH);x.fillStyle='#ffffff14';x.fillRect(130,0,4,TH);
  {const cx=760,cy=610,R=330;x.save();x.translate(cx,cy);x.scale(1,1.0);x.fillStyle='#ff7a1f';x.beginPath();x.arc(0,0,R,0,7);x.fill();x.lineWidth=5;x.strokeStyle='#ff7a1f';x.globalAlpha=.55;x.beginPath();x.arc(0,0,R+34,0,7);x.stroke();x.globalAlpha=1;
  x.strokeStyle='#17171a';x.lineWidth=11;x.lineCap='round';const n=7,ri=112;for(let i=0;i<n;i++){const a=i/n*6.2832,b=a+1.28;x.beginPath();x.moveTo(Math.cos(a)*ri,Math.sin(a)*ri);x.lineTo(Math.cos(b)*(R-6),Math.sin(b)*(R-6));x.stroke()}
