@@ -34,7 +34,11 @@ function read(){const y=scrollY;let i=S.findLastIndex?S.findLastIndex(s=>s.offse
  const past=$('#work').getBoundingClientRect().top;$('#tl').classList.toggle('off',past<innerHeight*.98);$$('.tg').forEach(q=>q.style.visibility=i===6&&past>innerHeight*.9?'visible':'hidden');
  const h=past<50?($('#exp').getBoundingClientRect().top<40&&$('#contact').getBoundingClientRect().top>40?1:0):DARK[i];
  document.documentElement.style.setProperty('--hud',h?'#17130f':'#fff');document.documentElement.style.setProperty('--hudi',h?'#fff':'#0d0d0e');
- if(i!==scene){scene=i;clips.forEach((c,k)=>k===i?c.setAttribute('aria-current','true'):c.removeAttribute('aria-current'))}}
+ if(i!==scene){scene=i;clips.forEach((c,k)=>k===i?c.setAttribute('aria-current','true'):c.removeAttribute('aria-current'))}bars()}
+const hdr=$('header'),LOW=[['#work','#0d0d0e'],['#cr','#b8431b'],['#sv','#0d0d0e'],['#tools','#0f6272'],['#exp','#f3f1ec']].map(([q,c])=>[$(q),c]),meta=$('meta[name=theme-color]')||document.head.appendChild(Object.assign(document.createElement('meta'),{name:'theme-color'}));let tA='',tB='';
+function bars(){const y=30,H=innerHeight;let a=null,b=null;for(const[e,c]of LOW){const q=e.getBoundingClientRect();if(q.top<=y&&q.bottom>y)a=c;if(q.top<=H-2&&q.bottom>H-2)b=c}hdr.style.background=a||'none';
+ const ct=$('#contact').getBoundingClientRect(),ft=$('footer').getBoundingClientRect(),L=window.live;let up=a,dn=b;if(!up)up=ct.top<=y?'#d42b1e':L&&L.solid&&L.tone?L.tone:scene===6?COL[6]:window.bookTone||COL[scene];if(!dn)dn=ft.top<H-2?'#0d0d0e':ct.top<H-2?'#d42b1e':scene===6&&!(L&&L.solid)?(cur>6.12?'#f08a35':COL[6]):up;
+ if(up!==tA){tA=up;meta.content=up}if(dn!==tB){tB=dn;document.documentElement.style.setProperty('--pg',dn)}}
 addEventListener('scroll',read,{passive:true});addEventListener('resize',read);read();
 
 /* ---------- sound: plucked strings that build up with the story ---------- */
@@ -324,8 +328,8 @@ function roomGuy(f,m,dt,spin){if(!me)return;gazeStep(dt);light0(6);joy=Math.max(
 /* the goodbye: he lands beside "get in touch" and stays with you */
 let cs=-1,cl2=false;const CB=new T.Color(getComputedStyle(document.documentElement).getPropertyValue('--red').trim()||'#c0392b');
 function drawBye(t,dt,topPx){const m=calm?0:t,H=innerHeight;bk.visible=wd.visible=U.dust.visible=false;if(sunD)sunD.visible=nameL.visible=nameR.visible=wall.visible=false;if(W.fog){W.fog.near=900;W.fog.far=1000}W.background.copy(CB);gazeStep(dt);joy=Math.max(0,joy-dt);guyKit.light.tint.value.setRGB(1.03,.97,.94);
- if(topPx>H*.55){cs=-1;cl2=false}else if(cs<0)cs=0;if(cs>=0)cs+=dt;const q=calm?9:cs,F=.62;me.g.visible=q>0;const V=wide?3.05:5.9,d=V/2/Math.tan(Math.PI/12);if(cam.fov!==30){cam.fov=30;cam.updateProjectionMatrix()}cam.up.set(0,1,0);cam.position.set(0,wide?1.4:1.2,d);tv.set(0,wide?1.24:1.0,0);cam.lookAt(tv);
- const w=cv.width,h=cv.height;cam.setViewOffset(w,h,wide?-w*.28:0,-(wide?topPx:Math.max(0,topPx))/H*h+(wide?0:h*.26),w,h);
+ if(topPx>H*.55){cs=-1;cl2=false}else if(cs<0)cs=0;if(cs>=0)cs+=dt;const q=calm?9:cs,F=.62;me.g.visible=q>0;const V=wide?3.05:6.5,d=V/2/Math.tan(Math.PI/12);if(cam.fov!==30){cam.fov=30;cam.updateProjectionMatrix()}cam.up.set(0,1,0);cam.position.set(0,wide?1.4:1.2,d);tv.set(0,wide?1.24:1.0,0);cam.lookAt(tv);
+ const w=cv.width,h=cv.height;let oy=-topPx/H*h;if(!wide){cam.clearViewOffset();cam.updateMatrixWorld();tv.set(0,-.06,.25).project(cam);oy=((1-tv.y)/2*H-($('#contact h2').getBoundingClientRect().top-10))/H*h}cam.setViewOffset(w,h,wide?-w*.28:0,oy,w,h);
  if(q<F){const e=clamp(q/F),y=4.2*(1-e*e);place(0,y,0,1);turnTo(0,-.35*(1-e),0,14);act({fall:1},[0,.4,0,.7],null,16);feel('joy');shadow(0,0,0,1.15,y)}
  else{if(!cl2){cl2=true;if(!calm)sqv+=10}const p=q-F,hi=calm?0:Math.max(ss(.5,.9,p)*(1-ss(3,3.5,p)),joy>0?ss(0,.4,joy):0,.0),br=calm?0:Math.sin(m*1.7)*.012;place(0,0,0,1);turnTo(-.12+lx*.2);act({relax:1-hi+.001,wave:hi},LK(1),{chest:[br,0,0],fR:[0,0,hi*Math.sin(m*10)*.32]});feel(hi>.3?'joy':near>.4||p<6?'smile':mood);shadow(0,0,0,1.15,0)}
  if(!hush)R.render(W,cam)}
@@ -367,18 +371,22 @@ function drawWorld(f,t,dt){const m=calm?0:t,sf=clamp((f-lastF)/Math.max(dt,.001)
  /* camera: falls through the ring of screens, then settles in front of him */
  const e=1-Math.pow(1-clamp(f/.34),3),x=ss(.86,1,f);const pw=wide?[0,3.7,9.5]:[0,3.8,10],lk=wide?3.45:3.3;
  cam.position.set(mix(0,pw[0]+px*.5,e),mix(27,pw[1]-py*.25,e)+x*4,mix(.05,pw[2],Math.pow(e,1.6))+x*1);tv.set(0,mix(0,lk,Math.pow(e,2)),mix(0,-1,e));cam.up.set(0,e<.5?mix(0,1,e*2):1,e<.5?mix(-1,0,e*2):0).normalize();cam.lookAt(tv);cam.up.set(0,1,0);
- for(const[el,y]of TAGS){const q=tv.set(Math.sin(wide?-.62:-.3)*WR,y,-Math.cos(wide?-.62:-.3)*WR).project(cam),o=ss(.3,.42,f)*(1-ss(.84,.94,f));el.style.opacity=o;el.style.transform=`translate(${Math.max(14,(q.x+1)/2*innerWidth)}px,${(1-q.y)/2*innerHeight}px) translateY(-50%) scale(${.8+.2*o}) rotate(-3deg)`}
- const h0=cam.fov,fv=wide?clamp(53*1.55/asp,48,64):70;cam.fov=fv;cam.updateProjectionMatrix();cam.clearViewOffset();
+ const h0=cam.fov,fv=wide?clamp(53*1.55/asp,48,64):70;cam.fov=fv;cam.updateProjectionMatrix();cam.clearViewOffset();if(!wide)cam.setViewOffset(cv.width,cv.height,0,cv.height*.085*e,cv.width,cv.height);
+ cam.updateMatrixWorld();for(const[el,y]of TAGS){const q=tv.set(Math.sin(wide?-.62:-.3)*WR,y,-Math.cos(wide?-.62:-.3)*WR).project(cam),o=ss(.3,.42,f)*(1-ss(.84,.94,f));el.style.opacity=o;el.style.transform=`translate(${Math.max(14,(q.x+1)/2*innerWidth)}px,${(1-q.y)/2*innerHeight}px) translateY(-50%) scale(${.8+.2*o}) rotate(-3deg)`}
  const fog=Math.max(1-ss(0,.09,f),x);W.fog=W.fog||new T.Fog(COL[6],1,2);W.fog.color.set(COL[6]);W.fog.near=mix(60,.1,fog);W.fog.far=mix(90,.6,Math.pow(fog,.5));W.background.set(COL[6]);
  hemi.intensity=.62;sun.intensity=.62;fill.intensity=.3;rim.intensity=.5}
 
 /* ---- camera ---- */
 addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1},{passive:true});
 let gq=1;const pr=(w,h)=>Math.min(devicePixelRatio||1,w<800?1.6:2,Math.sqrt(6e6/(w*h||1)))*gq;function regrade(){gq=(window.gov||{q:1}).q;const w=cv.clientWidth,h=cv.clientHeight,m=gq>.95?(innerWidth<800?2048:4096):gq>.7?2048:1024;R.setPixelRatio(pr(w,h));R.setSize(w,h,false);if(sun.shadow.mapSize.x!==m){sun.shadow.mapSize.set(m,m);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}}
-function size(){const w=cv.clientWidth,h=cv.clientHeight;R.setPixelRatio(pr(w,h));R.setSize(w,h,false);asp=w/h;cam.aspect=asp;wide=w>=900&&asp>1.15;document.documentElement.classList.toggle('book',wide);cam.updateProjectionMatrix();printAll(wide)}
+function size(){const w=cv.clientWidth,h=cv.clientHeight;R.setPixelRatio(pr(w,h));R.setSize(w,h,false);asp=w/h;cam.aspect=asp;wide=asp>1.15&&(w>=900||asp>1.5);document.documentElement.classList.toggle('book',wide);cam.updateProjectionMatrix();printAll(wide);fitAll()}
 /* where the camera sits for each spread: target x,y,z, distance, pitch, yaw */
 const V=[[3.0,0,.1,18.4,.86,0],[.15,1.55,-.5,17,.6,-.03],[.15,1.75,-.6,17.2,.64,.04],[.15,1.8,-.6,17,.64,.04],[.15,1.4,-.6,16.4,.64,-.035],[.15,1.7,-.6,17,.68,-.03]];
 const NV=[[3.0,.3,.1,20.4,.9,0],[2.45,1.9,-.5,20.5,.6,-.05],[2.5,2,-.5,19.5,.62,.06],[2.5,2.2,-.6,21.5,.64,-.05],[2.4,1.5,-.5,21.5,.6,.06],[2.35,2.95,-.6,23.2,.68,-.04]];
+/* phones: for every spread, how far to step back and how high to lift the picture so it ends above its words */
+const TOPS=[0,3.4,5.4,5.3,4.3,6.1],FIT=[[1,.225],[1,.225],[1,.225],[1,.225],[1,.225],[1,.225]];
+function fitAll(){if(wide)return;const H=cv.clientHeight,c=new T.PerspectiveCamera(30,asp,.1,200),v=new T.Vector3,hd=$('header').offsetHeight+6;for(let i=1;i<6;i++){const A=NV[i],D=(A[3]-.25)*clamp(.62/asp,1.1,1.45),q=S[i].firstElementChild,t=q.querySelector('h2'),top=q.getBoundingClientRect().height-(q.getBoundingClientRect().bottom-t.getBoundingClientRect().top)-14;let m=1,o=0;
+ for(let n=0;n<14;n++){const d=D*m,ya=A[5]*.68,pi=A[4];c.position.set(A[0]+Math.sin(ya)*Math.cos(pi)*d,A[1]+Math.sin(pi)*d,A[2]+Math.cos(ya)*Math.cos(pi)*d);c.lookAt(A[0],A[1],A[2]);c.updateMatrixWorld();let b=-9;for(const x of[0,2.5,5.2]){v.set(x,-.5,3.62).project(c);b=Math.max(b,(1-v.y)/2*H)}v.set(2.6,TOPS[i],-1.6).project(c);const u=(1-v.y)/2*H,k=(b-u)/(top-hd);o=(b-top)/H;if(k<=1.002)break;m*=Math.min(1.25,k)}FIT[i]=[m,Math.max(.1,o)]}FIT[0]=[1,FIT[1][1]]}
 const ca=new T.Color,cb=new T.Color;let hush=false,t0=performance.now(),clock=0,born=null,wasTurn=false;
 const REST=[[-1,-.975],[-.645,-.21],[.39,.455],[1,1.43],[2,2.43],[3,3.43],[4,4.43],[5,5.49],[6.43,99]];let gl=null,quiet=0,lastY=scrollY,dirY=1;
 let moved=false;const stopG=()=>{moved=true;gl=null;quiet=0};for(const n of['wheel','touchstart','pointerdown','keydown'])addEventListener(n,stopG,{passive:true});
@@ -391,7 +399,7 @@ const WARM=[.05,.3,.7,1.2,1.7,2.2,2.7,3.2,3.7,4.2,4.7,5.2,5.6,5.9,6.08,6.25,6.45
 function warm(now){if(wn>=WARM.length+1)return false;const done=()=>{wn=99;R.setPixelRatio(pr(cv.clientWidth,cv.clientHeight));R.setSize(cv.clientWidth,cv.clientHeight,false);cur=target;born=null;if(window.live)live.go=true;return false};
  if(!window.live||!live.solid||live.p>.6||hold)return done();if(printed===null)return false;if(wn<0){if(!wT)wT=now;if(Object.keys(pics).length<Object.keys(IMG).length&&now-wT<4000)return true;wn=0;R.setPixelRatio(.2);R.setSize(cv.clientWidth,cv.clientHeight,false)}
  if(wn===WARM.length){drawBye(clock+=.03,.03,0);wn++;return done()}cur=WARM[wn++];draw(clock+=.03,.03);return true}
-let skip=0;let hold=false;function frame(now){requestAnimationFrame(frame);if(hold)return;const dt=Math.min(.04,(now-t0)/1000);t0=now;if(document.hidden||innerHeight<50)return;if(window.gov&&gov.q!==gq)regrade();if(warm(now))return;if($('#work').getBoundingClientRect().top<-5){gl=null;const q=$('#contact').getBoundingClientRect().top;if(q<innerHeight){clock+=dt;drawBye(clock,dt,q)}return}clock+=dt;glide(dt);if(window.live&&live.solid&&live.p<.7&&++skip>4&&printed!==null)return;
+let skip=0,barN=0;let hold=false;function frame(now){requestAnimationFrame(frame);if(hold)return;const dt=Math.min(.04,(now-t0)/1000);t0=now;if(document.hidden||innerHeight<50)return;if(window.gov&&gov.q!==gq)regrade();if(warm(now))return;if($('#work').getBoundingClientRect().top<-5){gl=null;const q=$('#contact').getBoundingClientRect().top;if(q<innerHeight){clock+=dt;drawBye(clock,dt,q)}return}if(++barN%6===0)bars();clock+=dt;glide(dt);if(window.live&&live.solid&&live.p<.7&&++skip>4&&printed!==null)return;
  if(Math.abs(target-cur)>1.7||calm)cur=target;else cur=mix(cur,target,1-Math.exp(-dt*6));draw(clock,dt)}
 function draw(t,dt){if(born===null)born=t;const sc=Math.min(6,Math.floor(cur)),f=cur-sc,i=Math.min(sc,5),room=sc===6,tn=!room&&i<5?flipT(flipU(i,f),!i):0,k=ss(0,1,tn),zm=sc===5?ss(.62,.97,f):0;px=mix(px,mx,.05);py=mix(py,my,.05);const m=calm?0:t;bk.visible=!room;wd.visible=room;if(!room)TAGS.forEach(q=>q[0].style.opacity=0);U.dust.visible=!room;if(room){drawWorld(f,t,dt);if(!hush)R.render(W,cam);P.forEach(p=>{p.on=false;p.e.forEach(e=>e.q=e.v=0)});return}lastF=0;hot=null;if(cam.fov!==30){cam.fov=30;cam.updateProjectionMatrix()}if(W.fog){W.fog.near=900;W.fog.far=1000}
  if(tn>.02&&!wasTurn){wasTurn=true;swish()}else if(tn<=.02)wasTurn=false;
@@ -399,12 +407,12 @@ function draw(t,dt){if(born===null)born=t;const sc=Math.min(6,Math.floor(cur)),f
  const open=i?1:k;blockL.scale.y=clamp((i+(i?0:k*.6))/5,.05,1);blockL.position.y=-.365+.17*blockL.scale.y*2-.005;blockL.position.y=-.02-.17*blockL.scale.y;blockL.visible=open>.995;blockR.scale.y=clamp(1-i/7,.2,1);blockR.position.y=-.02-.17*blockR.scale.y;boardR.position.y=-.42;
  /* closed album floats and faces you, then lies down as it opens */
  const intro=calm?1:1-Math.pow(1-clamp((t-born)/1.5),4),fl=1-ss(0,.75,i?1:f/.75);
- if(!wide)S.forEach((q,n)=>{if(n&&n<6)q.firstElementChild.style.opacity=n===i?1-ss(.36,.46,f):n===i+1?ss(.9,1,f):1});heroBook(i,f,m);
+ if(!wide)S.forEach((q,n)=>{if(n&&n<6)q.firstElementChild.style.opacity=n===i?1-ss(.36,.46,f):n===i+1?ss(.985,1,f):0});heroBook(i,f,m);
  win.visible=false;if(win.visible){const l=leaves[0],a=Math.PI*ss(0,1,tn),r=2.62;win.position.set(Math.cos(a)*r-Math.sin(a)*.05,Math.sin(a)*r+Math.cos(a)*.05,-1.12);win.rotation.set(0,0,0);win.rotation.set(-Math.PI/2,0,0);win.rotation.order='ZXY';win.rotation.z=a;win.visible=tn<.5}
  /* which spread is standing */
  P.forEach((p,n)=>{const on=n>0&&n===i&&(f<.44||n===5);if(on!==p.on){p.on=on;p.at=t}p.g.visible=n>0&&(n===i&&tn<.35||p.on);if(!p.g.visible)p.e.forEach(e=>{e.q=e.v=0});else springs(p,t,dt)});
  /* light and colour */
- ca.set(BC[i]);if(k)ca.lerp(cb.set(BC[i+1]),ss(.3,.7,k));W.background.copy(ca);
+ ca.set(BC[i]);if(k)ca.lerp(cb.set(BC[i+1]),ss(.3,.7,k));W.background.copy(ca);window.bookTone='#'+ca.getHexString();
  const dim=1;hemi.intensity=.5*dim;sun.intensity=.58*dim;fill.intensity=.42*dim;
  rim.intensity=.22;U.dust.rotation.y=m*.02;U.dust.position.y=Math.sin(m*.3)*.2;U.dust.material.opacity=.4;
  if(i===2||i===1&&k){U.fg=mix(U.fg||0,i===2&&P[2].on?1:0,1-Math.exp(-dt*(P[2].on?1.9:9)));U.film.geometry.setDrawRange(0,Math.floor(U.fg*U.filmN/6)*6);U.strip.offset.x=-m*.02-f*.35;U.film.rotation.y=m*.06+f*.6;U.team.forEach((o,n)=>{o.position.y=Math.max(0,Math.sin(m*2.3-n*.42))*.13});const c=(m%3.4);U.clap.rotation.z=c<.22?.55*(1-c/.22):.55*ss(.5,1.2,c)}
@@ -415,11 +423,11 @@ function draw(t,dt){if(born===null)born=t;const sc=Math.min(6,Math.floor(cur)),f
  if(i===0)reel(m,0);
  /* camera */
  const Q=wide?V:NV,A=Q[i],B=Q[Math.min(5,i+1)],L=n=>mix(A[n],B[n],k),lift=Math.sin(k*Math.PI)*(i?2.1:.9),push=i?-1.1*ss(0,.7,f)*(1-k):0;
- let d=L(3)+lift+push;const hc=heroCam(i,f);if(wide){d*=clamp(1.62/asp,1,1.42)}else d*=clamp(.62/asp,1.1,1.45);
+ let d=L(3)+lift+push;const hc=heroCam(i,f);if(wide){d*=clamp(1.62/asp,1,1.42)}else d*=clamp(.62/asp,1.1,1.45)*mix(FIT[i][0],FIT[Math.min(5,i+1)][0],k);const oy=wide?0:mix(FIT[i][1],FIT[Math.min(5,i+1)][1],k);
  const pi=L(4)+py*.05,ya=mix(A[5]*(1-f*1.6),B[5],k)+px*.07;const bmp=i<5?(i?ss(.44,.56,f)*(1-ss(.78,.96,f)):ss(.02,.38,f)*(1-ss(.78,.96,f))):0,pan=wide?0:clamp((.75-asp)/.3,0,1)*(i?.95:mix(.15,.8,ss(.5,.62,f)*(1-ss(.62,.7,f))))*bmp;tv.set(L(0)+pan,L(1)+Math.sin(k*Math.PI)*(i?.85:.3),L(2)+.75*bmp);cam.position.set(tv.x+Math.sin(ya)*Math.cos(pi)*d,tv.y+Math.sin(pi)*d,tv.z+Math.cos(ya)*Math.cos(pi)*d);cam.lookAt(tv);if(hc>0){pullBack(hc)}
  pageGuy(i,f,m,dt,zm,k);
  if(zm){U.eyeM.updateWorldMatrix(true,false);const ep=new T.Vector3().setFromMatrixPosition(U.eyeM.matrixWorld),en=new T.Vector3(0,0,1).transformDirection(U.eyeM.matrixWorld);cam.position.lerp(ep.clone().addScaledVector(en,.55),zm);if(!calm)cam.up.set(Math.sin(zm*zm*1.1),Math.cos(zm*zm*1.1),0);tv.lerp(ep,ss(0,.6,zm));cam.lookAt(tv);cam.up.set(0,1,0)}
- const w=cv.width,h=cv.height,cl=heroOff(i,f);cam.setViewOffset(w,h,0,(wide?h*.012:h*.225)*(1-zm)*(1-cl),w,h);if(me&&zm<1){/* the camera tips up so a jump never leaves the frame */const s=me.g.scale.x,g_=(i?1:ss(.3,.4,f))*(1-ss(0,.5,zm));cam.updateMatrixWorld();cam.setViewOffset(w,h,0,(wide?h*.012:h*.225*(1-.8*bmp))*(1-zm)*(1-cl),w,h);if(g_>0){hv.copy(me.g.position);hv.y+=1.62*s;hv.project(cam);const o=.05*Math.log(1+Math.exp(Math.min(20,(hv.y-.8)/.05)))*g_;cam.setViewOffset(w,h,0,(wide?h*.012:h*.225*(1-.8*bmp))*(1-zm)*(1-cl)-o*h/2,w,h)}}
+ const w=cv.width,h=cv.height,cl=heroOff(i,f);cam.setViewOffset(w,h,0,(wide?h*.012:h*oy)*(1-zm)*(1-cl),w,h);if(me&&zm<1){/* the camera tips up so a jump never leaves the frame */const s=me.g.scale.x,g_=(i?1:ss(.3,.4,f))*(1-ss(0,.5,zm));cam.updateMatrixWorld();cam.setViewOffset(w,h,0,(wide?h*.012:h*oy*(1-.8*bmp))*(1-zm)*(1-cl),w,h);if(g_>0){hv.copy(me.g.position);hv.y+=1.62*s;hv.project(cam);const o=.05*Math.log(1+Math.exp(Math.min(20,(hv.y-.8)/.05)))*g_;cam.setViewOffset(w,h,0,(wide?h*.012:h*oy*(1-.8*bmp))*(1-zm)*(1-cl)-o*h/2,w,h)}}
  if(!hush)R.render(W,cam)}
 size();addEventListener('resize',size);
 /* test hook: jump to a page and let its motion settle */
@@ -428,5 +436,5 @@ window.__bye=(sec,x=0,y=0)=>{hold=true;mx=x;my=y;seen=true;hush=true;const q=$('
 window.__walk=(a,b,sec,x=.2,y=-.1)=>{hold=true;mx=x;my=y;seen=true;hush=true;const N=Math.round(sec*60),o=[];cur=target=a;for(let n=0;n<60;n++)draw(clock+=1/60,1/60);for(let n=0;n<=N;n++){still=0;cur=target=mix(a,b,n/N);draw(clock+=1/60,1/60);const v=new T.Vector3().setFromMatrixPosition(me.head.matrixWorld).project(cam),r=me.g.rotation;o.push([cur,v.x,v.y,me.g.scale.x,r.x,r.y,r.z,...['neck','chest','aL','aR','fR','tL','sL','hips'].flatMap(j=>{const q=me.J[j].quaternion,s=q.w<0?-2:2;return[q.x*s,q.y*s,q.z*s]}),me.g.visible?1:0,me.g.position.x,me.g.position.y,me.g.position.z,...me.head.mouth.toArray(),...me.head.brow.toArray()])}hush=false;return o};
 window.__go=(c,sec,x=0,y=0)=>{hold=true;mx=x;my=y;seen=true;still=0;cur=target=c;hush=true;for(let n=0;n<sec*30;n++)draw(clock+=1/30,1/30);hush=false;draw(clock+=1/30,1/30);return[R.info.render.calls,R.info.render.triangles]};
 (document.fonts?Promise.race([Promise.all(['800 60px Archivo','780 40px Archivo','450 40px Archivo','40px "Covered By Your Grace"'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,2500))]):Promise.resolve()).catch(()=>{}).then(()=>guyKit.ready).then(()=>{guyStart();document.documentElement.classList.add('gl');printed=null;size();requestAnimationFrame(frame)});
-}catch(e){console.error(e);document.documentElement.classList.remove('book');const f=()=>{document.body.style.background=COL[scene]};addEventListener('scroll',f,{passive:true});f()}
+}catch(e){console.error(e);document.documentElement.classList.remove('book');document.documentElement.classList.add('flat');S.forEach((q,n)=>q.style.background=COL[n]);const f=()=>{document.body.style.background=COL[scene]};addEventListener('scroll',f,{passive:true});f()}
 }
