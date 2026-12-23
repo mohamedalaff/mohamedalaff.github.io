@@ -43,7 +43,7 @@ function read(){const y=scrollY;let i=S.findLastIndex?S.findLastIndex(s=>s.offse
 const hdr=$('header'),LOW=[['#work','#0d0d0e'],['#cr','#b8431b'],['#sv','#0d0d0e'],['#tools','#0f6272'],['#exp','#f3f1ec']].map(([q,c])=>[$(q),c]),meta=$('meta[name=theme-color]')||document.head.appendChild(Object.assign(document.createElement('meta'),{name:'theme-color'}));let tA='',tB='';const eg={};const edge=(n,c)=>{const o=eg[n],t=performance.now();if(!TCH||o&&(o.c===c||t-o.t<140))return;const e=document.createElement('i');e.className='eg '+n;e.style.backgroundColor=c;document.body.append(e);if(o)o.e.remove();eg[n]={e,c,t}};
 function bars(){const y=30,H=innerHeight;let a=null,b=null;for(const[e,c]of LOW){const q=e.getBoundingClientRect();if(q.top<=y&&q.bottom>y)a=c;if(q.top<=H-2&&q.bottom>H-2)b=c}hdr.style.background=a||'none';
  const ct=$('#contact').getBoundingClientRect(),ft=$('footer').getBoundingClientRect(),L=window.live;let up=a,dn=b;if(!up)up=ct.top<=y?'#d42b1e':L&&L.solid&&L.tone?L.tone:scene===6?COL[6]:window.bookTone||COL[scene];if(!dn)dn=ft.top<H-2?'#0d0d0e':ct.top<H-2?'#d42b1e':scene===6&&!(L&&L.solid)?(cur>6.12?'#f08a35':COL[6]):up;
- edge('et',up);edge('eb',dn);if(up!==tA){tA=up;meta.content=up;$('#set').style.backgroundColor=up;const l=$('#live');if(l)l.style.backgroundColor=up}if(dn!==tB){tB=dn;document.documentElement.style.setProperty('background',dn,'important');document.body.style.setProperty('background',dn,'important')}}
+ if(TCH){const v=A>5.7&&A<6.27&&!a&&!(L&&L.solid)?'0':'1';if(hdr.style.opacity!==v){hdr.style.opacity=v;hdr.style.pointerEvents=v==='0'?'none':''}}const dm=document.querySelector('dialog[open]');edge('et',dm?'#0d0d0e':up);edge('eb',dm?'#0d0d0e':dn);if(up!==tA){tA=up;meta.content=up;$('#set').style.backgroundColor=up;const l=$('#live');if(l)l.style.backgroundColor=up}if(dn!==tB){tB=dn;document.documentElement.style.setProperty('background',dn,'important');document.body.style.setProperty('background',dn,'important')}}
 addEventListener('scroll',read,{passive:true});addEventListener('resize',read);read();
 
 /* ---------- sound: plucked strings that build up with the story ---------- */
@@ -422,7 +422,7 @@ let vo=[];const words_=u=>S.forEach((q,n)=>{if(!n)return;const c=u-n,o=n===6?ss(
  /* which spread is standing */
  P.forEach((p,n)=>{const on=n>0&&n===i&&(f<.44||n===5);if(on!==p.on){p.on=on;p.at=t}p.g.visible=n>0&&(n===i&&tn<.35||p.on);if(!p.g.visible)p.e.forEach(e=>{e.q=e.v=0});else springs(p,t,dt)});
  /* light and colour */
- ca.set(BC[i]);if(k)ca.lerp(cb.set(BC[i+1]),ss(.3,.7,k));W.background.copy(ca);window.bookTone='#'+ca.getHexString();
+ ca.set(BC[i]);if(k)ca.lerp(cb.set(BC[i+1]),ss(.3,.7,k));W.background.copy(ca);if(TCH&&i===5)ca.lerp(cb.set(COL[6]),ss(.6,.78,f));window.bookTone='#'+ca.getHexString();if(TCH&&i===5)ca.copy(W.background);
  const dim=1;hemi.intensity=.5*dim;sun.intensity=.58*dim;fill.intensity=.42*dim;
  rim.intensity=.22;U.dust.rotation.y=m*.02;U.dust.position.y=Math.sin(m*.3)*.2;U.dust.material.opacity=.4;
  if(i===2||i===1&&k){U.fg=mix(U.fg||0,i===2&&P[2].on?1:0,1-Math.exp(-dt*(P[2].on?1.9:9)));U.film.geometry.setDrawRange(0,Math.floor(U.fg*U.filmN/6)*6);U.strip.offset.x=-m*.02-f*.35;U.film.rotation.y=m*.06+f*.6;U.team.forEach((o,n)=>{o.position.y=Math.max(0,Math.sin(m*2.3-n*.42))*.13});const c=(m%3.4);U.clap.rotation.z=c<.22?.55*(1-c/.22):.55*ss(.5,1.2,c)}
