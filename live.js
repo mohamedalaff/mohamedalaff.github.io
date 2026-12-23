@@ -4,7 +4,7 @@
 (()=>{
 const $=q=>document.querySelector(q),host=$('#live'),cv=$('#live canvas'),intro=$('#intro'),hl=$('#live .hl'),scr=$('#scr'),root=document.documentElement;
 if(!host||!window.LV)return;
-const opt={alpha:true,antialias:true,depth:true,premultipliedAlpha:true,powerPreference:'high-performance'},g=cv.getContext('webgl2',opt)||cv.getContext('webgl',opt),G2=!!(g&&g.generateMipmap&&window.WebGL2RenderingContext&&g instanceof WebGL2RenderingContext);
+const PHN=matchMedia('(pointer:coarse)').matches,opt={alpha:true,antialias:!PHN,depth:true,premultipliedAlpha:true,powerPreference:'high-performance'},g=cv.getContext('webgl2',opt)||cv.getContext('webgl',opt),G2=!!(g&&g.generateMipmap&&window.WebGL2RenderingContext&&g instanceof WebGL2RenderingContext);
 if(!g){host.remove();intro.remove();return}
 root.classList.add('lv');
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,v)=>{v=clamp((v-a)/(b-a));return v*v*(3-2*v)};
@@ -28,7 +28,7 @@ void main(){o=a;vec2 p=a;float k=clamp((p.x-374.)/345.,-1.,1.),z=150.*sqrt(max(0
  lt=yaw*k;vec2 s=(P-C)*S/(res*.5);gl_Position=vec4(s.x,-s.y,0.,1.);}`,
 BF=COM+`uniform sampler2D tt,ta,m3;uniform float part,fog,yaw,hy;uniform vec2 hs;uniform vec3 glc;varying vec2 o;varying float lt;
 void main(){vec4 m=texture2D(m1,uv(o));vec3 c;float al;
- if(part<.5){c=texture2D(tt,vec2((o.x+64.)/896.,(o.y-400.)/960.)).rgb;al=m.r;if(o.y<700.){float s=0.;for(int n=0;n<6;n++){float k=float(n);s+=ga(o,vec2(376.+hs.x+hy*30.,505.+hs.y+k*5.),vec2(104.,58.))/6.;}c*=1.-.22*s*smoothstep(700.,600.,o.y);}}
+ if(part<.5){c=texture2D(tt,vec2((o.x+64.)/896.,(o.y-400.)/960.)).rgb;al=m.r;if(o.y<700.){${PHN?'float s=ga(o,vec2(376.+hs.x+hy*30.,517.5+hs.y),vec2(104.,62.));':'float s=0.;for(int n=0;n<6;n++){float k=float(n);s+=ga(o,vec2(376.+hs.x+hy*30.,505.+hs.y+k*5.),vec2(104.,58.))/6.;}'}c*=1.-.22*s*smoothstep(700.,600.,o.y);}}
  else{vec2 w4=vec2((o.x+64.)/896.,(o.y-624.)/624.);m=texture2D(m3,w4);c=texture2D(ta,w4).rgb;al=m.g;vec2 q=(o-vec2(206.,855.))/vec2(345.,362.);vec3 G=mix(glc*(1.02-.05*q.y)+vec3(.015,-.004,.0)*(1.-q.y),glc,fog);G*=1.-.21*m.r;c=mix(c,G,m.b);}
  c*=1.+lt*.9*(1.-m.b*step(.5,part));if(al<.004)discard;gl_FragColor=vec4(c,al);}`,
 HV=`attribute vec4 p,e;attribute vec3 n;attribute vec2 s;uniform vec2 res,C;uniform float S;uniform vec3 rot,m0,m1_;varying vec2 o,sd;varying float wf;varying vec2 er;varying vec3 n0,n1;
@@ -60,8 +60,6 @@ void main(){/* on the side turning away, hair and beard stay in sight as a dark 
  vec3 fc=eye(q,headC(q));
  /* the fold between sideburn and ear is only a thin edge in the picture: once it opens, use the painted one */
  w*=1.-smoothstep(.34,.12,normalize(n0).z)*smoothstep(322.,338.,o.y)*(1.-smoothstep(425.,445.,o.y))*(1.-er.x)*smoothstep(56.,64.,abs(an))*smoothstep(.15,.7,abs(ys));
- /* the crease beside the far nostril is hidden by the nose in life: ease it out as he turns */
- float nr=ga(o,vec2(397.,401.),vec2(7.5,9.))*step(0.,ys)+ga(o,vec2(343.5,402.),vec2(7.5,9.))*step(ys,0.);fc=mix(fc,headC(q+vec2(ys>0.?-11.:12.,-9.)),clamp(nr*1.25,0.,1.)*smoothstep(.06,.2,turn));
  vec3 X=mix(side,fc,w);
  const vec3 L=vec3(-.42,.50,.76);vec3 a0=normalize(n0),a1=normalize(n1);X*=clamp(1.+.30*(dot(a1,L)-dot(a0,L)),.70,1.16);gl_FragColor=vec4(X,al);}`;
 const sh=(t,s)=>{const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))console.error(g.getShaderInfoLog(o));return o};const prog_=(v,f)=>{const p=g.createProgram();g.attachShader(p,sh(g.VERTEX_SHADER,v));g.attachShader(p,sh(g.FRAGMENT_SHADER,f));g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))console.error(g.getProgramInfoLog(p));const u={},n=g.getProgramParameter(p,g.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=g.getActiveUniform(p,i).name;u[a]=g.getUniformLocation(p,a)}return{p,u,a:n=>g.getAttribLocation(p,n)}};
@@ -77,8 +75,8 @@ const words=[...scr.querySelectorAll('p')].flatMap(p=>{const o=[];const w=(n,cls
 /* watches the real frame rate and lowers the drawing resolution only on devices that need it */
 const gov=window.gov={q:1,lv:0,med:0};{const L=[1,.8,.64,.5];let a=[],l=0,was=0,lock=false,arm=0;const f=n=>{if(lock)return;requestAnimationFrame(f);const d=n-l;l=n;if(document.hidden||!live.go||d>150){a.length=0;arm=n+700;return}if(n<arm)return;a.push(d);if(a.length<50)return;a.sort((x,y)=>x-y);const m=gov.med=a[30];a=[];
  if(was&&m>was*.92){lock=true;gov.lv=Math.max(0,gov.lv-1);gov.q=L[gov.lv];return}was=0;if(m>20.5&&gov.lv<3){was=m;gov.q=L[++gov.lv];arm=n+400}};requestAnimationFrame(f)}
-const TURN=.135;let W=0,H=0,gq=1,dpr=1,s0=1,s1=1,C0=[0,0],C1=[370,1036],port=false;
-function size(){W=host.clientWidth;H=host.clientHeight;dpr=Math.min(devicePixelRatio||1,2,Math.sqrt(6e6/(W*H||1)))*gov.q;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);port=W/H<.95;
+const TURN=.135;let ho='',W=0,H=0,gq=1,dpr=1,s0=1,s1=1,C0=[0,0],C1=[370,1036],port=false;
+function size(){W=host.clientWidth;H=host.clientHeight;dpr=Math.min(devicePixelRatio||1,PHN?1.75:2,Math.sqrt(6e6/(W*H||1)))*gov.q;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);port=W/H<.95;
  s0=port?Math.min(W/770,H*.74/1190):H/1196;s1=Math.max(W/188,H/346);const cx=port?374:374-(W/H<1.35?W*.06/s0:0);C0=[cx,1262-H/2/s0]}
 addEventListener('resize',size);size();
 let mx=0,my=0,seen=false,still=9,ps=0,t=0,gx=0,gy=0,hx=0,hy=0,yw=0,pt=0,wx=0,wy=0,wt=1,grv=0,bl=0,nb=1.6,sm=0,br=0,b2=0,mood=0,mt=3,wave=0,test=false,on=true;
@@ -88,7 +86,7 @@ addEventListener('pointerdown',e=>{if(on&&ps<.03&&!e.target.closest('a,button'))
 /* every visit starts on the hero: a remembered scroll position is undone until the visitor moves by hand */
 try{history.scrollRestoration='manual'}catch(e){}let hand=!!location.hash;for(const n of['wheel','touchstart','pointerdown','keydown'])addEventListener(n,()=>{hand=true},{passive:true,capture:true});
 const top0=()=>{if(!hand&&!test&&scrollY>0)scrollTo({top:0,behavior:'instant'})};let tn=0;const tm=setInterval(()=>{top0();if(hand||++tn>40)clearInterval(tm)},100);addEventListener('load',top0);
-const prog=()=>{const r=intro.getBoundingClientRect();return r.height>50?clamp(-r.top/r.height):0};
+const prog=()=>{if(window.phA!==undefined)return clamp(phA+1);const r=intro.getBoundingClientRect();return r.height>50?clamp(-r.top/r.height):0};
 const inv=(a,b,c,d,e,f)=>{const D=a*d-b*c;return[[d/D,-c/D,(c*f-d*e)/D],[-b/D,a/D,(b*e-a*f)/D]]};
 /* rotate by r round (ox,oy), then move */
 const rt=(r,ox,oy,x,y)=>{const c=Math.cos(r),s=Math.sin(r);return[c,s,-s,c,ox-c*ox+s*oy+x,oy-s*ox-c*oy+y]};
@@ -129,7 +127,7 @@ function step(dt,p){t+=dt;still+=dt;const k=s=>calm?1:1-Math.exp(-dt*s);ps+=(p-p
  const[gxp,gyp]=ap(B_,C1[0],C1[1]),K=s/s1*mix(port?1.2:W<1300?1.14:1.34,1,ss(0,.8,z));scr.style.transform=`translate(${(gxp-C[0])*s}px,${(gyp-C[1])*s}px) rotate(${Math.atan2(B_[1],B_[0])}rad) scale(${K})`;
  const rd=ss(0,1,clamp((ps-.36)/.38)),n=words.length,wu=mix(2.4,n+3,clamp((ps-.35)/.39));words.forEach((o,i)=>{const v=clamp((wu-i)/3);if(o._v!==v){o._v=v;o.style.opacity=mix(.17,1,v)}});
  const out=ss(.84,.985,ps);scr.style.opacity=1-ss(.765,.84,ps);host.style.opacity=1-out;host.style.visibility=out>=1?'hidden':'visible';hl.style.opacity=1-ss(.015,.09,ps);hl.style.visibility=ps>.09?'hidden':'visible';
- on=out<1;live.solid=out<=0;live.p=ps;live.tone=z>.8?'#ece5d8':'#cfc6b5';root.style.setProperty('--ho',1-ss(.86,.985,ps))}
+ on=out<1;live.solid=out<=0;live.p=ps;live.tone=z>.8?'#ece5d8':'#cfc6b5';{const h=(1-ss(.86,.985,ps)).toFixed(3);if(h!==ho){ho=h;root.style.setProperty('--ho',h)}}}
 const live=window.live={solid:true,p:0,ready:null,go:false};let t9=performance.now();
 live.ready=Promise.all([tex('torso','tt',0),tex('head','th',1),tex('m1','m1',2),tex('m2','m2',3),tex('eye','te',4),tex('skin','ts',5),tex('arms','ta',6),tex('m3','m3',7),geo]).then(()=>{host.classList.add('in');let l=performance.now();ps=prog();const f=n=>{requestAnimationFrame(f);if(test||document.hidden||host.clientHeight<50){l=n;return}if(host.clientWidth!==W||host.clientHeight!==H||gq!==gov.q){gq=gov.q;size()}if(!live.go&&n-t9>9000)live.go=true;const p=prog();if(p>=1&&!on){l=n;return}const dt=Math.min(.04,(n-l)/1000);l=n;step(dt,p)};requestAnimationFrame(f)});
 window.__live=(p,sec=1,x=0,y=0,o={})=>{test=true;mx=x;my=y;seen=true;ps=p;nb=99;for(let n=0;n<sec*30;n++){still=o.idle?9:0;if(o.t!==undefined)t=o.t;if(o.bl!==undefined)bl=o.bl;if(o.sm)sm=1;step(1/30,p)}};
