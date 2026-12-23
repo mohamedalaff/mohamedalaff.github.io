@@ -40,10 +40,10 @@ function read(){const y=scrollY;let i=S.findLastIndex?S.findLastIndex(s=>s.offse
  const h=past<50?($('#exp').getBoundingClientRect().top<40&&$('#contact').getBoundingClientRect().top>40?1:0):onTone(i);
  if(h!==hudW){hudW=h;document.documentElement.style.setProperty('--hud',h?'#17130f':'#fff');document.documentElement.style.setProperty('--hudi',h?'#fff':'#0d0d0e')}
  if(i!==scene){scene=i;clips.forEach((c,k)=>k===i?c.setAttribute('aria-current','true'):c.removeAttribute('aria-current'))}bars()}
-const hdr=$('header'),LOW=[['#work','#0d0d0e'],['#cr','#b8431b'],['#sv','#0d0d0e'],['#tools','#0f6272'],['#exp','#f3f1ec']].map(([q,c])=>[$(q),c]),meta=$('meta[name=theme-color]')||document.head.appendChild(Object.assign(document.createElement('meta'),{name:'theme-color'}));let tA='',tB='';
+const hdr=$('header'),LOW=[['#work','#0d0d0e'],['#cr','#b8431b'],['#sv','#0d0d0e'],['#tools','#0f6272'],['#exp','#f3f1ec']].map(([q,c])=>[$(q),c]),meta=$('meta[name=theme-color]')||document.head.appendChild(Object.assign(document.createElement('meta'),{name:'theme-color'}));let tA='',tB='';const eT=document.createElement('i'),eB=document.createElement('i');eT.className='eg et';eB.className='eg eb';document.body.append(eT,eB);
 function bars(){const y=30,H=innerHeight;let a=null,b=null;for(const[e,c]of LOW){const q=e.getBoundingClientRect();if(q.top<=y&&q.bottom>y)a=c;if(q.top<=H-2&&q.bottom>H-2)b=c}hdr.style.background=a||'none';
  const ct=$('#contact').getBoundingClientRect(),ft=$('footer').getBoundingClientRect(),L=window.live;let up=a,dn=b;if(!up)up=ct.top<=y?'#d42b1e':L&&L.solid&&L.tone?L.tone:scene===6?COL[6]:window.bookTone||COL[scene];if(!dn)dn=ft.top<H-2?'#0d0d0e':ct.top<H-2?'#d42b1e':scene===6&&!(L&&L.solid)?(cur>6.12?'#f08a35':COL[6]):up;
- if(up!==tA){tA=up;meta.content=up}if(dn!==tB){tB=dn;document.documentElement.style.setProperty('background',dn,'important');document.body.style.setProperty('background',dn,'important')}}
+ if(up!==tA){tA=up;meta.content=up;eT.style.backgroundColor=up;$('#set').style.backgroundColor=up;const l=$('#live');if(l)l.style.backgroundColor=up}if(dn!==tB){tB=dn;eB.style.backgroundColor=dn;document.documentElement.style.setProperty('background',dn,'important');document.body.style.setProperty('background',dn,'important')}}
 addEventListener('scroll',read,{passive:true});addEventListener('resize',read);read();
 
 /* ---------- sound: plucked strings that build up with the story ---------- */
