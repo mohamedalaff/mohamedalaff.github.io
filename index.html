@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Mohamed Alaff · Filmmaker and video editor</title>
+<link rel="icon" type="image/png" href="icon.png"><link rel="canonical" href="https://mohamedalaff.github.io/"><meta name="theme-color" content="#cfc6b5">
+<meta property="og:type" content="website"><meta property="og:title" content="Mohamed Alaff"><meta property="og:description" content="I make videos, content and marketing for brands, start to finish."><meta property="og:url" content="https://mohamedalaff.github.io/"><meta property="og:image" content="https://mohamedalaff.github.io/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://cdnjs.cloudflare.com">
+<meta name="description" content="Mohamed Alaff, filmmaker and video editor in London, Ontario.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..850&family=Covered+By+Your+Grace&display=swap">
+<style>
+:root{color-scheme:dark;--red:#d42b1e;--ink:#0d0d0e;--paper:#f3f1ec}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:0;background:var(--red)}
+body{margin:0;background:var(--red);color:#fff;font:400 17px/1.5 Archivo,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2{font-weight:780;font-stretch:112%;letter-spacing:-.025em;line-height:1.03;text-wrap:balance}
+a{color:inherit}button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+#set{background:#ece5d8;position:fixed;inset:0;width:100%;height:100%;display:block}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#0000 60%,#00000024 100%)}
+.g{padding-inline:max(5vw,18px)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="set" aria-hidden="true"></canvas>
+
+<style>
+header{position:fixed;z-index:5;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:14px;color:var(--hud,#fff);transition:color .4s}
+header>a{font-weight:750;font-stretch:112%;text-decoration:none;font-size:18px}
+header nav{display:flex;gap:8px;flex:none;white-space:nowrap}header>a{white-space:nowrap}
+header nav>*{display:inline-flex;align-items:center;min-height:44px;padding:0 17px;border-radius:99px;border:1.5px solid currentColor;background:none;text-decoration:none;font-size:15px;font-weight:600;cursor:pointer}
+header nav .f{background:var(--hud,#fff);border-color:var(--hud,#fff)}header nav .f span{color:var(--hudi,#0d0d0e)}
+@media(max-width:480px){header nav>*{padding:0 13px;font-size:14px}header>a{font-size:16px}}
+</style>
+<header class="g"><a href="#top">Mohamed Alaff</a><nav><button id="snd" type="button" aria-pressed="false">Sound off</button><a class="f" href="#work"><span>View work</span></a></nav></header>
+
+<style>
+.s{position:relative;height:220vh;color:var(--c,#fff)}
+.s>div{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;padding-bottom:70px;pointer-events:none}
+.s>div>*{max-width:min(37vw,600px)}
+.s h1{font-size:clamp(40px,5vw,80px)}
+.s h2{font-size:clamp(31px,3.5vw,56px)}
+.s p{margin-top:20px;font-size:clamp(17px,1.35vw,20px);max-width:min(32vw,440px)}
+
+.dark{--c:#17130f}
+.s .go{margin-top:28px;display:inline-flex;align-self:flex-start;align-items:center;min-height:52px;padding:0 26px;border-radius:99px;background:var(--red);color:#fff;font-weight:650;text-decoration:none;pointer-events:auto}
+.book .s:not(.hero,.world) h2,.book .s:not(.hero,.world) p{opacity:0}.book .s .go{position:absolute;bottom:92px}
+@media(max-width:899px),(max-aspect-ratio:115/100){.s>div{justify-content:flex-end;padding-bottom:104px}.s>div>*,.s p{max-width:540px}.s p{margin-top:12px}}
+.world{height:420vh;touch-action:pan-y;user-select:none;-webkit-user-select:none}.world.grab{cursor:grabbing!important}
+.world>div{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-content:end;align-items:end;gap:2px 20px;padding-bottom:88px!important}.world .sp{grid-column:2;grid-row:1/3}.world>div>*{max-width:none!important}.world h2{font-size:clamp(22px,2.1vw,32px)!important;max-width:14ch!important;text-shadow:0 2px 18px #4a1605}.world p{margin-top:6px!important;font-size:16px!important;max-width:24ch!important;text-shadow:0 1px 10px #4a1605}
+.sp{display:flex;gap:8px;margin-top:0;pointer-events:auto}.sp button{width:48px;height:48px;border-radius:50%;border:1.5px solid #fff;background:#0003;color:#fff;font-size:20px;cursor:pointer}
+
+</style>
+<style>.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.s.hero{height:430vh}.s:not(.hero):not(.world){height:340vh}.s[data-n=Skills]{height:220vh!important}.s.hero>div{display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important;padding:0 max(5vw,18px) 9vh!important;opacity:var(--ho,1);pointer-events:none;color:#17130f}.s.hero .hl{max-width:min(24vw,330px)}.s.hero small{display:flex;gap:18px;font-size:13px;letter-spacing:.01em;color:#6b6459;margin-bottom:9px}.s.hero p{font-size:clamp(18px,1.5vw,23px)!important;line-height:1.32;font-weight:560;margin:0!important;opacity:1!important;max-width:none!important;text-wrap:pretty}#tl:not(.off){opacity:calc(1 - var(--ho,1));transition:color .4s}
+@media(max-width:899px),(max-aspect-ratio:115/100){.s.hero>div{justify-content:flex-start!important;padding-top:max(92px,11vh)!important}.s.hero .hl{max-width:min(80vw,400px)}}@media(min-width:700px) and (max-aspect-ratio:115/100),(min-width:700px) and (max-width:899px){.s.hero .hl{max-width:26vw}}
+.facts{display:flex;flex-wrap:wrap;gap:20px clamp(28px,5vw,84px);margin:clamp(26px,3vw,40px) 0 0}.facts dt{font-size:clamp(28px,3.4vw,50px);font-weight:790;font-stretch:112%;letter-spacing:-.025em;line-height:1}.facts dd{margin:6px 0 0;font-size:15px;color:#c9c7c2}
+html,body{background:#ece5d8!important}#live:not(.in) #scr{visibility:hidden}:root{--hud:#17130f;--hudi:#fff}#live,#intro{display:none}.lv #live{display:block;position:fixed;inset:0;z-index:4;background:#cfc6b5;overflow:hidden;color:#17130f;height:100vh;height:100lvh;pointer-events:none}.lv #intro{display:block;height:470vh}.lv .s.hero .hl{visibility:hidden}.lv .s.hero{height:330vh}
+#live canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .5s}#live.in canvas{opacity:1}
+#live .hl{position:absolute;left:max(5vw,20px);top:31%;max-width:min(23vw,330px)}#live small{display:flex;flex-wrap:wrap;gap:2px 18px;font-size:13px;letter-spacing:.01em;color:#5d564b;margin-bottom:9px}#live .hl p{font-size:clamp(18px,1.5vw,23px);line-height:1.32;font-weight:560;margin:0;text-wrap:pretty}
+#scr{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:.75em;padding:0 max(9vw,calc(50vw - 470px));font-size:min(clamp(23px,3.1vw,46px),5.4vh);line-height:1.26;font-weight:620;letter-spacing:-.012em;will-change:transform}#scr p{margin:0;text-wrap:pretty}
+@media(max-aspect-ratio:95/100){#live .hl{top:max(84px,10vh);max-width:min(78vw,400px)}}
+.tg{position:fixed;left:0;top:0;z-index:3;opacity:0;pointer-events:none;display:flex;align-items:center;gap:8px;padding:8px 16px;background:#fff6e6;color:#17130f;box-shadow:0 10px 26px #3a120680;font:400 30px/1 "Covered By Your Grace",cursive;white-space:nowrap;transform-origin:0 50%}.tg b{font-weight:400}.tg svg{width:46px;height:31px;color:#d4400f}#tg1{flex-direction:row}@media(max-width:760px){.tg{font-size:22px;padding:6px 11px}.tg svg{width:32px;height:22px}}</style>
+<main id="top">
+<div id="live"><canvas aria-hidden="true"></canvas><div class="hl"><small><span>filmmaker</span><span>london, ontario</span></small><p>I make videos, content and marketing for brands, start to finish.</p></div><div id="scr"><p>Hi, I'm Mohamed, a filmmaker and video editor in London, Ontario.</p><p>I run marketing for companies from start to finish: the strategy, the content, the shoot, the edit and the ads.</p><p>I started by cutting videos. Today I lead the people who make them, and I build AI into the work so it moves faster.</p></div></div>
+<div class="tg" id="tg1"><svg viewBox="0 0 90 60" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 40C20 14 50 6 78 12M62 2l17 10-13 14"/></svg><b>Videos for clients</b><svg viewBox="0 0 90 60" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 18c12 26 42 34 70 28M62 58l17-12-13-13"/></svg></div><div class="tg" id="tg2"><b>My personal brand</b><svg viewBox="0 0 90 60" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12c10 30 38 40 62 40M56 38l15 14-17 6"/></svg></div>
+<section id="intro" aria-hidden="true"></section>
+<section class="s hero" data-n="Hello"><div class="g"><h1 class="vh">Mohamed Alaff</h1><div class="hl"><small><span>filmmaker</span><span>london, ontario</span></small><p>I plan, film, edit and run marketing for brands, start to finish.</p></div></div></section>
+<section class="s" data-n="Who I am"><div class="g"><h2>One person carries it start to finish.</h2><p>I plan the strategy, film and edit the content, run the ads and read the results, so nothing gets lost on the way.</p></div></section>
+<section class="s" data-n="The work"><div class="g"><h2>One client became a team of fifteen.</h2><p>Coldwell Banker Egypt first, then Nabeeh and brands across the Gulf. I went from cutting videos to leading the people who make them, with millions of views for clients.</p></div></section>
+<section class="s" data-n="Creator"><div class="g"><h2>I also turn the camera on myself.</h2><p>I teach creators, freelancers and marketers in Arabic how to use AI, editing and marketing in their real work.</p></div></section>
+<section class="s dark" data-n="London"><div class="g"><h2>Now based in London, Ontario.</h2><p>Filming here, and editing for clients anywhere.</p></div></section>
+<section class="s dark" data-n="Skills"><div class="g"><h2>I came in as an editor. I learned the rest.</h2><p>When I cut a video now, I know why it exists, who it's for, and what it has to do after it's posted.</p></div></section>
+<section class="s world" id="room" data-n="The room"><div class="g"><h2>Everything I've made, in one room.</h2><p>Drag a row to spin it. Tap any video to open it.</p><div class="sp"><button type="button" data-spin="-1" aria-label="Spin left">&larr;</button><button type="button" data-spin="1" aria-label="Spin right">&rarr;</button></div></div></section>
+</main>
+
+<style>
+#tl{position:fixed;z-index:4;left:0;right:0;bottom:0;padding-bottom:14px;color:var(--hud,#fff);transition:color .4s,opacity .3s}
+#tl.off{opacity:0;pointer-events:none}
+#tl div{position:relative;display:flex;gap:3px}
+#tl button{flex:1;height:44px;border:0;border-radius:7px;padding:0 11px;text-align:start;font-size:14px;font-weight:600;color:#fff;cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;box-shadow:inset 0 0 0 1.5px #ffffff40}
+#ph{position:absolute;top:-9px;bottom:-5px;left:0;width:3px;border-radius:2px;background:currentColor;pointer-events:none}
+#ph::before{content:"";position:absolute;top:-3px;left:-6px;border:7.5px solid transparent;border-top:11px solid currentColor}
+@media(max-width:760px){#tl button{font-size:0;height:44px}#tl button[aria-current]{flex:4.4;font-size:14px}}
+</style>
+<nav id="tl" class="g" aria-label="Story timeline"><div><i id="ph"></i></div></nav>
+
+<style>
+.b{position:relative;z-index:1;padding-block:clamp(64px,8vw,120px)}
+.b h2{font-size:clamp(34px,4.6vw,66px)}
+#work{background:var(--ink)}
+#work>p{margin-top:14px;max-width:560px;color:#c9c7c2}
+.w{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(30px,4vw,60px) clamp(16px,2.4vw,36px);margin-top:clamp(32px,4vw,56px)}
+.w a{grid-column:span 5;text-decoration:none;display:block}.w a.v{grid-column:span 2}
+.w figure{margin:0;overflow:hidden;background:#222;aspect-ratio:16/9;position:relative;border:solid #fbfaf6;border-width:10px 10px 34px;box-shadow:0 18px 40px #000a;transition:transform .5s cubic-bezier(.2,1.4,.4,1);transform:rotate(var(--r,0deg))}.w a:hover figure{transform:rotate(0) translateY(-8px) scale(1.015)}.w .v figure{aspect-ratio:9/16}
+.w img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.w a:hover img{transform:scale(1.05)}
+.w figure::after{content:"";position:absolute;left:14px;bottom:14px;width:44px;height:44px;border-radius:50%;background:var(--red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M18 14l13 8-13 8z' fill='%23fff'/%3E%3C/svg%3E")}
+.w h3{margin-top:20px;font-size:clamp(17px,1.5vw,22px);font-weight:700;line-height:1.2}
+.w p{margin-top:5px;font-size:15px;line-height:1.4;color:#b9b6b0}
+.pill{display:inline-flex;align-items:center;min-height:52px;margin-top:clamp(36px,4vw,56px);padding:0 26px;border-radius:99px;background:#fff;color:var(--ink);font-weight:650;text-decoration:none}
+@media(max-width:760px){.w{grid-template-columns:repeat(2,minmax(0,1fr))}.w a{grid-column:span 2}.w a.v{grid-column:span 1}}
+</style>
+<section id="work" class="b g"><h2>Selected films</h2><p>Brand films, commercials and social content, shot, cut, graded or directed by me. My work for clients has reached millions of views. Each one opens on Vimeo.</p><dl class="facts"><div><dt>8+ years</dt><dd>in video and marketing</dd></div><div><dt>15 people</dt><dd>led as art director</dd></div><div><dt>Millions</dt><dd>of views for clients</dd></div><div><dt>1.8M+</dt><dd>views on my own reels</dd></div></dl><div class="w" id="films"></div><a class="pill" href="https://vimeo.com/mohamedalaff" target="_blank" rel="noopener">All films on Vimeo</a></section>
+
+<style>
+#exp{background:var(--paper);color:#17130f}
+#exp ul{list-style:none;margin:clamp(28px,4vw,52px) 0 0;padding:0}
+#exp li{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) 130px;gap:6px 28px;padding-block:24px;border-top:2px solid #17130f;align-items:baseline}
+#exp h3{font-size:clamp(20px,2vw,28px);font-weight:750;line-height:1.15}
+#exp li>span{text-align:end;font-weight:600;font-variant-numeric:tabular-nums}
+@media(max-width:760px){#exp li{grid-template-columns:minmax(0,1fr) auto}#exp li p{grid-column:1/-1;grid-row:2}}
+</style>
+<style>
+#cr{background:#b8431b}#cr .n{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(18px,3vw,40px);margin-top:clamp(30px,4vw,56px)}
+#cr .n b{display:block;font-size:clamp(38px,5.6vw,84px);font-weight:800;font-stretch:112%;letter-spacing:-.035em;line-height:1}#cr .n span{display:block;margin-top:8px;font-size:16px}
+#cr>p{margin-top:16px;max-width:620px}
+#rl{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:clamp(34px,4vw,56px) calc(-1*max(5vw,18px)) 0;padding:6px max(5vw,18px) 18px;scrollbar-width:thin;scrollbar-color:#fff6 #0000}
+#rl a{flex:0 0 clamp(190px,20vw,264px);scroll-snap-align:center;text-decoration:none}#rl img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:14px;display:block;transition:transform .45s cubic-bezier(.2,1.3,.4,1)}#rl a:hover img{transform:translateY(-8px) rotate(-1deg)}
+#rl b{display:block;margin-top:12px;font-size:20px;font-weight:780}#rl span{display:block;font-size:15px;line-height:1.35;margin-top:2px}
+#cr small{display:block;font-size:14px;margin-top:18px}
+#sv{background:var(--ink)}#sv ul{list-style:none;margin:clamp(28px,4vw,52px) 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(26px,3.6vw,56px)}
+#sv li{border-top:2px solid #fff;padding-top:20px}#sv h3{font-size:clamp(22px,2.6vw,36px);font-weight:760;font-stretch:108%;letter-spacing:-.015em;line-height:1.1}#sv li p{margin-top:10px;color:#cfccc6;max-width:52ch}
+@media(max-width:760px){#cr .n{grid-template-columns:1fr 1fr}#sv ul{grid-template-columns:1fr}}
+</style>
+<section id="cr" class="b g"><h2>I teach what I use</h2><p>On Instagram I break down AI tools, editing tricks and freelance lessons in short Arabic videos. No theory, only things you can try the same day.</p>
+<div class="n"><div><b>12.5K</b><span>followers</span></div><div><b>1.8M+</b><span>views across my own 36 reels</span></div><div><b>428K</b><span>views on my top reel</span></div><div><b>14K+</b><span>saves in the last 30 days</span></div></div>
+<div id="rl" tabindex="0" aria-label="Most watched reels"></div><a class="pill" href="https://www.instagram.com/mohamed_alaff/" target="_blank" rel="noopener">Follow @mohamed_alaff</a><small>Instagram figures from 22 December 2026.</small></section>
+<section id="sv" class="b g"><h2>What I can do for your company</h2><ul><li><h3>Run your marketing, start to finish</h3><p>Strategy, content plan, production, paid ads and a regular look at what worked. One person carries it all, so nothing gets lost between teams.</p></li><li><h3>Film and edit your videos</h3><p>Brand films, product films, ads and social videos, from the idea and the shoot to the edit, colour grade and motion graphics.</p></li><li><h3>Build your personal brand</h3><p>Content direction, scripts and formats that sound like you, then reels produced and published on a rhythm you can keep.</p></li><li><h3>Plan and buy your ads</h3><p>Paid social campaigns with the creative made for the goal, so the video and the targeting work together.</p></li><li><h3>Make AI commercials and 3D</h3><p>Ads made with AI and 3D animation in Blender, directed shot by shot and finished in a real edit.</p></li><li><h3>Set up AI in your content team</h3><p>Workflows for ideas, scripts and editing that take the repetitive work off your team and keep the quality steady.</p></li></ul></section>
+<style>#tools{background:#0f6272}#tools dl{margin:clamp(28px,4vw,52px) 0 0;display:grid;gap:0}#tools dl>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3.2fr);gap:8px 28px;padding-block:24px;border-top:2px solid #ffffffb3;align-items:baseline}#tools dt{font-size:18px;font-weight:650}#tools dd{margin:0;font-size:clamp(24px,3.1vw,44px);font-weight:760;font-stretch:108%;letter-spacing:-.018em;line-height:1.18}#tools dd span{white-space:nowrap}#tools dd i{font-style:normal;color:#ffd58a;padding-inline:.18em}@media(max-width:760px){#tools dl>div{grid-template-columns:1fr}}</style>
+<section id="tools" class="b g"><h2>The tools I work with</h2><dl><div><dt>Editing and colour</dt><dd><span>Adobe Premiere Pro</span><i aria-hidden="true">/</i> <span>After Effects</span><i aria-hidden="true">/</i> <span>DaVinci Resolve</span><i aria-hidden="true">/</i> <span>Colour grading</span><i aria-hidden="true">/</i> <span>Motion graphics</span></dd></div><div><dt>3D animation</dt><dd><span>Blender</span></dd></div><div><dt>AI</dt><dd><span>Claude</span><i aria-hidden="true">/</i> <span>Claude Code</span><i aria-hidden="true">/</i> <span>ChatGPT</span><i aria-hidden="true">/</i> <span>Higgsfield</span><i aria-hidden="true">/</i> <span>Magnific</span></dd></div><div><dt>Marketing</dt><dd><span>Strategy</span><i aria-hidden="true">/</i> <span>Content planning</span><i aria-hidden="true">/</i> <span>Media buying</span><i aria-hidden="true">/</i> <span>Paid social</span></dd></div></dl></section>
+<section id="exp" class="b g"><h2>Where I've worked</h2><ul>
+<li><h3>Nabeeh</h3><p>Art director and senior video editor. Led 15 editors and content creators from brief to final cut.</p><span>2025–2026</span></li>
+<li><h3>Coldwell Banker Egypt</h3><p>Joined as senior video editor, promoted to creative team lead. Ran digital marketing for the Franchise Wealth office: campaign strategy, content planning and media buying.</p><span>2023–2025</span></li>
+<li><h3>The Address Investments</h3><p>Video editor and media buyer. Edited the campaigns and ran the paid social that brought in leads.</p><span>2022–2023</span></li>
+<li><h3>Ocean Real Estate</h3><p>Real estate video editing, and a hand in the marketing strategy.</p><span>2022–2023</span></li>
+<li><h3>Jawwal</h3><p>Full-time video editor for the Palestinian telecom company.</p><span>2020–2021</span></li>
+<li><h3>Freelance</h3><p>Strategy, films, content and AI commercials for Tata Batata, Ammar Designs, Mohamed Oka, Finefellows and Al Garu Music Production.</p><span>2018–now</span></li></ul>
+</section>
+
+<style>
+#contact .pill{gap:10px}#em a{color:inherit;text-decoration:none}.gl #contact{background:none}#contact{background:var(--red);min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center}
+#contact h2{font-size:clamp(42px,6.6vw,108px);max-width:9.5ch}@media(max-width:899px),(max-aspect-ratio:115/100){.gl #contact{justify-content:flex-end;padding-bottom:44px}#contact h2{font-size:clamp(36px,9.6vw,64px)}#contact div{margin-top:22px}#contact>p{margin-top:16px}}
+#contact div{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+#contact .pill{margin:0;border:0;cursor:pointer}#contact .o{background:none;color:#fff;box-shadow:inset 0 0 0 2px #fff}
+#contact>p{margin-top:28px;font-size:clamp(18px,2vw,26px);font-weight:600;overflow-wrap:anywhere}
+footer{position:relative;z-index:1;background:var(--ink);padding-block:26px 34px;display:flex;flex-wrap:wrap;gap:8px 26px;justify-content:space-between;font-size:15px}
+dialog{border:0;padding:0;background:#17100d;color:#fff;width:min(94vw,1080px);max-width:none;max-height:92vh;border-radius:18px;overflow:auto}dialog section{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0;align-items:center}dialog section>div{padding:clamp(22px,3vw,40px)}dialog img{width:100%;max-height:82vh;object-fit:cover;display:block}dialog h2{font-size:clamp(24px,2.6vw,36px)}dialog p{margin-top:12px;color:#e6dcd6}dialog .pill{margin-top:24px}@media(max-width:760px){dialog section{grid-template-columns:1fr}dialog img{max-height:52vh}}dialog::backdrop{background:#000d}
+dialog iframe{width:100%;aspect-ratio:16/9;min-height:min(70vh,560px);border:0;display:block}dialog button{position:absolute;top:8px;right:8px;z-index:2;min-height:44px;padding:0 18px;border:0;border-radius:99px;background:#fff;color:#000;font-weight:650;cursor:pointer}
+</style>
+<section id="contact" class="b g"><h2>Let's make your next video.</h2><p id="em"><a href="mailto:mohamed2003alaff@gmail.com">mohamed2003alaff@gmail.com</a></p><div><a class="pill" id="cp" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=mohamed2003alaff@gmail.com&amp;su=Project%20with%20Mohamed%20Alaff" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true"> <path d="M.05 3.555A2 2 0 0 1 2 2h12a2 2 0 0 1 1.95 1.555L8 8.414zM0 4.697v7.104l5.803-3.558zM6.761 8.83l-6.57 4.027A2 2 0 0 0 2 14h12a2 2 0 0 0 1.808-1.144l-6.57-4.027L8 9.586zm3.436-.586L16 11.801V4.697z"/> </svg>Send email</a><a class="pill o" href="https://linkedin.com/in/mohamedalaff" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true"> <path d="M0 1.146C0 .513.526 0 1.175 0h13.65C15.474 0 16 .513 16 1.146v13.708c0 .633-.526 1.146-1.175 1.146H1.175C.526 16 0 15.487 0 14.854zm4.943 12.248V6.169H2.542v7.225zm-1.2-8.212c.837 0 1.358-.554 1.358-1.248-.015-.709-.52-1.248-1.342-1.248S2.4 3.226 2.4 3.934c0 .694.521 1.248 1.327 1.248zm4.908 8.212V9.359c0-.216.016-.432.08-.586.173-.431.568-.878 1.232-.878.869 0 1.216.662 1.216 1.634v3.865h2.401V9.25c0-2.22-1.184-3.252-2.764-3.252-1.274 0-1.845.7-2.165 1.193v.025h-.016l.016-.025V6.169h-2.4c.03.678 0 7.225 0 7.225z"/> </svg>LinkedIn</a><a class="pill o" href="https://instagram.com/mohamed_alaff" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true"> <path d="M8 0C5.829 0 5.556.01 4.703.048 3.85.088 3.269.222 2.76.42a3.9 3.9 0 0 0-1.417.923A3.9 3.9 0 0 0 .42 2.76C.222 3.268.087 3.85.048 4.7.01 5.555 0 5.827 0 8.001c0 2.172.01 2.444.048 3.297.04.852.174 1.433.372 1.942.205.526.478.972.923 1.417.444.445.89.719 1.416.923.51.198 1.09.333 1.942.372C5.555 15.99 5.827 16 8 16s2.444-.01 3.298-.048c.851-.04 1.434-.174 1.943-.372a3.9 3.9 0 0 0 1.416-.923c.445-.445.718-.891.923-1.417.197-.509.332-1.09.372-1.942C15.99 10.445 16 10.173 16 8s-.01-2.445-.048-3.299c-.04-.851-.175-1.433-.372-1.941a3.9 3.9 0 0 0-.923-1.417A3.9 3.9 0 0 0 13.24.42c-.51-.198-1.092-.333-1.943-.372C10.443.01 10.172 0 7.998 0zm-.717 1.442h.718c2.136 0 2.389.007 3.232.046.78.035 1.204.166 1.486.275.373.145.64.319.92.599s.453.546.598.92c.11.281.24.705.275 1.485.039.843.047 1.096.047 3.231s-.008 2.389-.047 3.232c-.035.78-.166 1.203-.275 1.485a2.5 2.5 0 0 1-.599.919c-.28.28-.546.453-.92.598-.28.11-.704.24-1.485.276-.843.038-1.096.047-3.232.047s-2.39-.009-3.233-.047c-.78-.036-1.203-.166-1.485-.276a2.5 2.5 0 0 1-.92-.598 2.5 2.5 0 0 1-.6-.92c-.109-.281-.24-.705-.275-1.485-.038-.843-.046-1.096-.046-3.233s.008-2.388.046-3.231c.036-.78.166-1.204.276-1.486.145-.373.319-.64.599-.92s.546-.453.92-.598c.282-.11.705-.24 1.485-.276.738-.034 1.024-.044 2.515-.045zm4.988 1.328a.96.96 0 1 0 0 1.92.96.96 0 0 0 0-1.92m-4.27 1.122a4.109 4.109 0 1 0 0 8.217 4.109 4.109 0 0 0 0-8.217m0 1.441a2.667 2.667 0 1 1 0 5.334 2.667 2.667 0 0 1 0-5.334"/> </svg>Instagram</a></div></section>
+<footer class="g"><span>Mohamed Alaff, London, Ontario</span><span>English and Arabic</span><a href="#top">Back to the start</a></footer>
+<dialog id="dlg" aria-label="Film"><button type="button">Close</button><section></section></dialog>
+
+<script src="livedata.js"></script>
+<script src="live.js"></script>
+<script src="img.js"></script>
+<script src="img2.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="guydata.js"></script>
+<script src="guy.js"></script>
+<script src="site.js"></script>
+</body></html>

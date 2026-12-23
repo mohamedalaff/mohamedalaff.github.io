@@ -1,0 +1,1 @@
+window.LV={hn:[25735, 151356],hz:"a/8b280645.bin",torso:"a/2b0d1a89.webp",arms:"a/a5cc3f7e.webp",head:"a/1fab7487.webp",skin:"a/a51a2a03.webp",m1:"a/55b5492c.webp",m3:"a/9da8a361.webp",m2:"a/f99d1044.webp",eye:"a/c2ee4f12.webp"};
