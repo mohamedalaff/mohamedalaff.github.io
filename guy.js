@@ -6,7 +6,7 @@ const attr=(g,n,b,o,C,c,s,norm)=>g.setAttribute(n,new T.BufferAttribute(new C(b,
 const LIT=`uniform vec3 sun;uniform float amb,flash;uniform vec3 tint;varying vec3 nn,vp;
 /* studio light: a warm key, a cool soft shadow side, darker underneath, a thin bright edge from behind and a little sheen */
 vec3 shade(vec3 c){vec3 N=normalize(nn),V=normalize(cameraPosition-vp),L=normalize(sun);float ou=smoothstep(.0,.16,dot(N,V));if(dot(N,V)<0.)N=-N;float d=dot(N,L),k=smoothstep(-.55,.95,d),e=1.-max(dot(N,V),0.);
- vec3 o=c*mix(vec3(.66,.67,.74),vec3(1.05,1.03,1.),k)*(.93+.07*N.y)*(amb/.745);
+ vec3 o=c*mix(vec3(.74,.735,.775),vec3(1.05,1.03,1.),k)*(.93+.07*N.y)*(amb/.745);
  float rim=pow(e,3.)*smoothstep(-.35,.5,N.y+.35*abs(N.x));o+=(c*.45+.09)*rim*ou*vec3(1.,.97,.94);
  float dk=1.-smoothstep(.10,.30,max(c.r,max(c.g,c.b)));o+=dk*vec3(.085,.085,.10)*pow(max(dot(N,normalize(L+V)),0.),14.);
  return mix(o*tint,vec3(1.),flash);}`;
@@ -22,8 +22,8 @@ const HC=[0,.838,0],HS=.225;
 /* poses: turns in radians, y lifts the hips. Left and right are as seen from the front */
 const POSE={
  /* easy stance: weight on one leg, arms loose */
- relax:{y:-.004,hips:[0,0,.028],spine:[0,0,-.03],chest:[-.02,0,-.012],neck:[0,0,.012],tL:[-.05,-.1,-.075],tR:[.03,.08,.02],sL:[.07,0,0],sR:[.02,0,0],oL:[0,0,.03],oR:[-.04,0,0],aL:[.05,0,-.1],fL:[-.24,.1,.04],hL:[0,.3,0],aR:[.03,0,.12],fR:[-.3,-.12,-.05],hR:[0,-.35,0]},
- stand:{y:0,aL:[0,0,-.1],aR:[0,0,.1],fL:[-.12,0,0],fR:[-.12,0,0]},
+ relax:{y:-.004,hips:[0,0,.028],spine:[0,0,-.03],chest:[-.02,0,-.012],neck:[0,0,.012],tL:[-.05,-.1,-.035],tR:[.03,.08,-.02],sL:[.07,0,0],sR:[.02,0,0],oL:[0,0,.03],oR:[-.04,0,0],aL:[.06,0,.015],fL:[-.30,.1,.06],hL:[0,.3,0],aR:[.05,0,-.005],fR:[-.38,-.12,-.07],hR:[0,-.35,0]},
+ stand:{y:0,tL:[0,0,.03],tR:[0,0,-.03],oL:[0,0,-.03],oR:[0,0,.03],aL:[.03,0,-.01],aR:[.03,0,.01],fL:[-.24,0,.04],fR:[-.24,0,-.04]},
  hold:{y:0,aL:[-.35,0,-.05],aR:[-.35,0,.05],fL:[-1.55,-.35,.2],fR:[-1.55,.35,-.2]},
  crouch:{y:-.3,hips:[.42,0,0],spine:[.18,0,0],chest:[.1,0,0],neck:[-.5,0,0],tL:[-1.55,0,-.12],tR:[-1.55,0,.12],sL:[1.75,0,0],sR:[1.75,0,0],oL:[-.62,0,0],oR:[-.62,0,0],aL:[.95,0,-.25],aR:[.95,0,.25],fL:[-.35,0,0],fR:[-.35,0,0]},
  leap:{y:.1,hips:[-.08,0,0],spine:[-.1,0,0],chest:[-.12,0,0],neck:[.1,0,0],tL:[-.95,0,-.1],tR:[.12,0,.1],sL:[1.35,0,0],sR:[.75,0,0],oL:[.5,0,0],oR:[.6,0,0],aL:[-.35,0,-2.05],aR:[-.35,0,2.05],fL:[-.35,0,0],fR:[-.35,0,0]},
@@ -32,7 +32,7 @@ const POSE={
  land:{y:-.36,hips:[.5,0,0],spine:[.2,0,0],chest:[.12,0,0],neck:[-.55,0,0],tL:[-1.75,0,-.3],tR:[-1.6,0,.3],sL:[1.95,0,0],sR:[1.85,0,0],oL:[-.7,0,0],oR:[-.75,0,0],aL:[-.5,0,-1.15],aR:[-.5,0,1.15],fL:[-.3,0,0],fR:[-.3,0,0]},
  wonder:{y:-.012,hips:[0,0,0],chest:[-.04,0,0],tL:[-.05,0,-.03],tR:[-.05,0,.03],sL:[.1,0,0],sR:[.1,0,0],oL:[-.05,0,0],oR:[-.05,0,0],aL:[-.12,0,-.32],aR:[-.12,0,.32],fL:[-1.05,-.5,-.35],fR:[-1.05,.5,.35]},
  scratch:{y:0,chest:[0,0,.04],aL:[0,0,-.12],aR:[-.55,.35,2.05],fL:[-.15,0,0],fR:[-.35,0,1.95]},
- wave:{y:0,aL:[0,0,-.1],fL:[-.15,0,0],aR:[-.1,0,1.5],fR:[-.1,0,1.3]}};
+ wave:{y:0,aL:[.03,0,-.01],fL:[-.24,0,.04],aR:[-.1,0,1.5],fR:[-.1,0,1.3]}};
 /* his face: brows, lids, gaze, smile and jaw are moved inside the picture, live.
    brow = left, right, inner ends, eyes wide; mouth = smile, open, squint, pupil size; lid = left, right */
 /* sampled inside the covered part of a pixel only, so no neighbour in the atlas can shine through an edge */
@@ -83,5 +83,5 @@ function guy(){const g=new T.Group,J={},L=[];JN.forEach(([n,p,x,y,z])=>{const o=
  /* blend named poses: set({crouch:.3,leap:.7}), then look adds to the neck */
  const set=(mix,look=[0,0],more)=>{let s=0;for(const k in mix)s+=mix[k];for(const[n]of JN){const r=[0,0,0];for(const k in mix){const p=POSE[k][n];if(p)for(let i=0;i<3;i++)r[i]+=p[i]*mix[k]/s}if(n==='neck'){r[1]+=look[0]*.95;r[0]+=look[1]*.42;r[2]-=look[0]*.07}if(n==='chest')r[1]+=look[0]*.22;if(more&&more[n])for(let i=0;i<3;i++)r[i]+=more[n][i];if(n[0]==='a'){/* the shoulder itself lifts with a raised arm */const s=n==='aL'?-1:1,u=Math.max(0,Math.min(1,(Math.abs(r[2])-.7)/1.5)),h=J[n].home;J[n].position.set(h.x-s*.028*u,h.y+.040*u,h.z)}J[n].rotation.set(...r)}let y=0;for(const k in mix)y+=POSE[k].y*mix[k]/s;J.hips.position.y=J.hips.home.y+y;{const X=look[2]??look[0],Y=look[3]??look[1];hd.gaze.set(9.6*Math.tanh(X*1.15),(Y<0?4.2:5)*Math.tanh(Y*1.15))};sync()};
  const sync=()=>{g.updateMatrixWorld(true);gi.copy(g.matrixWorld).invert();L.forEach((o,i)=>M[i].multiplyMatrices(gi,o.matrixWorld).multiply(inv[i]))};
- J.neck.scale.setScalar(1.10);const edge=()=>{};set({stand:1});return{g,J,set,head:hd,sync,edge}}
+ J.neck.scale.setScalar(1.10);J.neck.position.y-=.034;J.neck.position.z+=.004;const edge=()=>{};set({stand:1});return{g,J,set,head:hd,sync,edge}}
 return{ready,guy,POSE,light}})();
