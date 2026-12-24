@@ -54,7 +54,7 @@ addEventListener('scroll',read,{passive:true});addEventListener('resize',read);r
 let on=false,au=null,fd=0;const snd=$('#snd'),lab=()=>{snd.textContent=on?'Sound on':'Sound off';snd.setAttribute('aria-pressed',on)};
 const fade=(to,then)=>{clearInterval(fd);const a=au.volume,t=performance.now();fd=setInterval(()=>{const u=clamp((performance.now()-t)/450);au.volume=clamp(a+(to-a)*u);if(u>=1){clearInterval(fd);if(then)then()}},30)};
 const tune=()=>{if(!au)return;const go=on&&!document.hidden&&!dlg.open;if(go){if(au.paused){const q=au.play();if(q)q.catch(()=>{if(on&&!document.hidden&&!dlg.open){on=false;lab()}})}fade(1)}else if(!au.paused){if(document.hidden){clearInterval(fd);au.pause()}else fade(0,()=>au.pause())}};
-snd.onclick=()=>{on=!on;if(!au){au=new Audio('music.m4a');au.loop=true;au.volume=0}lab();tune()};
+snd.onclick=()=>{on=!on;if(!au){au=new Audio('music.mp3');au.loop=true;au.volume=0}lab();tune()};
 document.addEventListener('visibilitychange',tune);addEventListener('pagehide',()=>{if(au)au.pause()});new MutationObserver(tune).observe(dlg,{attributes:true,attributeFilter:['open']});
 
 /* ---------- the album: a pop-up book in 3D ---------- */
