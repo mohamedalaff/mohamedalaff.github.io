@@ -84,14 +84,14 @@ addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/inne
 document.addEventListener('pointerleave',()=>{still=9});
 addEventListener('pointerdown',e=>{if(on&&ps<.03&&!e.target.closest('a,button')){sm=1.6;br=7;nb=0}},{passive:true});
 /* every visit starts on the hero: a remembered scroll position is undone until the visitor moves by hand */
-try{history.scrollRestoration='manual'}catch(e){}let hand=!!location.hash||!!window.BACK;for(const n of['wheel','touchstart','pointerdown','keydown'])addEventListener(n,()=>{hand=true},{passive:true,capture:true});
+try{history.scrollRestoration='manual'}catch(e){}let hand=!!location.hash||!!window.BACK;for(const n of['wheel','touchstart','pointerdown','keydown','click'])addEventListener(n,()=>{hand=true},{passive:true,capture:true});
 const top0=()=>{if(!hand&&!test&&scrollY>0)scrollTo({top:0,behavior:'instant'})};let tn=0;const tm=setInterval(()=>{top0();if(hand||++tn>40)clearInterval(tm)},100);addEventListener('load',top0);
 const prog=()=>{if(window.phA!==undefined)return clamp(phA+1);const r=intro.getBoundingClientRect();return r.height>50?clamp(-r.top/r.height):0};
 const inv=(a,b,c,d,e,f)=>{const D=a*d-b*c;return[[d/D,-c/D,(c*f-d*e)/D],[-b/D,a/D,(b*e-a*f)/D]]};
 /* rotate by r round (ox,oy), then move */
 const rt=(r,ox,oy,x,y)=>{const c=Math.cos(r),s=Math.sin(r);return[c,s,-s,c,ox-c*ox+s*oy+x,oy-s*ox-c*oy+y]};
 const mul=(m,n)=>[m[0]*n[0]+m[2]*n[1],m[1]*n[0]+m[3]*n[1],m[0]*n[2]+m[2]*n[3],m[1]*n[2]+m[3]*n[3],m[0]*n[4]+m[2]*n[5]+m[4],m[1]*n[4]+m[3]*n[5]+m[5]];
-function step(dt,p){t+=dt;still+=dt;const k=s=>calm?1:1-Math.exp(-dt*s);ps+=(p-ps)*k(11);
+function step(dt,p){t+=dt;still+=dt;const k=s=>calm?1:1-Math.exp(-dt*s);if(window.snapL){window.snapL=false;ps=p}else ps+=(p-ps)*k(11);
  const z=ss(.02,.35,ps),dance=calm?0:1-ss(0,.45,z);
  /* camera */
  const e=ss(0,1,z)*.35+z*.65,s=Math.exp(mix(Math.log(s0),Math.log(s1),e)),q=(1/s-1/s1)/(1/s0-1/s1),C=[mix(C1[0],C0[0],q),mix(C1[1],C0[1],q)];
@@ -129,6 +129,6 @@ function step(dt,p){t+=dt;still+=dt;const k=s=>calm?1:1-Math.exp(-dt*s);ps+=(p-p
  const out=ss(.84,.985,ps);scr.style.opacity=1-ss(.765,.84,ps);host.style.opacity=1-out;host.style.visibility=out>=1?'hidden':'visible';hl.style.opacity=1-ss(.015,.09,ps);hl.style.visibility=ps>.09?'hidden':'visible';
  on=out<1;live.solid=out<=0;live.p=ps;live.tone=z>.8?'#ece5d8':'#cfc6b5';{const h=(1-ss(.86,.985,ps)).toFixed(3);if(h!==ho){ho=h;root.style.setProperty('--ho',h)}}}
 const live=window.live={solid:true,p:0,ready:null,go:false};let t9=performance.now();
-live.ready=Promise.all([tex('torso','tt',0),tex('head','th',1),tex('m1','m1',2),tex('m2','m2',3),tex('eye','te',4),tex('skin','ts',5),tex('arms','ta',6),tex('m3','m3',7),geo]).then(()=>{let shown=0;let l=performance.now();ps=prog();const f=n=>{requestAnimationFrame(f);if(test||document.hidden||host.clientHeight<50){l=n;return}if(host.clientWidth!==W||host.clientHeight!==H||gq!==gov.q){gq=gov.q;size()}if(!live.go&&n-t9>9000)live.go=true;const p=prog();if(p>=1&&!on){l=n;return}const dt=Math.min(.04,(n-l)/1000);l=n;step(dt,p);if(shown<3&&++shown===2)host.classList.add('in')};requestAnimationFrame(f)});
+live.ready=Promise.all([tex('torso','tt',0),tex('head','th',1),tex('m1','m1',2),tex('m2','m2',3),tex('eye','te',4),tex('skin','ts',5),tex('arms','ta',6),tex('m3','m3',7),geo]).then(()=>{let shown=0;let l=performance.now();ps=prog();const f=n=>{requestAnimationFrame(f);if(test||document.hidden||host.clientHeight<50){l=n;return}if(host.clientWidth!==W||host.clientHeight!==H||gq!==gov.q){gq=gov.q;size()}if(!live.go&&n-t9>9000)live.go=true;const p=prog();if(p>=1&&!on)window.snapL=false;if(p>=1&&!on){l=n;return}const dt=Math.min(.04,(n-l)/1000);l=n;step(dt,p);if(shown<3&&++shown===2)host.classList.add('in')};requestAnimationFrame(f)});
 window.__live=(p,sec=1,x=0,y=0,o={})=>{test=true;host.classList.add('in');mx=x;my=y;seen=true;ps=p;nb=99;for(let n=0;n<sec*30;n++){still=o.idle?9:0;if(o.t!==undefined)t=o.t;if(o.bl!==undefined)bl=o.bl;if(o.sm)sm=1;step(1/30,p)}};
 })();
