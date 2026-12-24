@@ -34,7 +34,7 @@ vec3 shut(vec2 c,vec2 q,float k){float y=clamp((q.y*576.-240.)/64.,.01,.99);retu
 vec3 iris(vec2 p,vec4 e,vec3 w,float h){vec2 n=(p-e.xy)/vec2(e.z,13.5);float d=length(n);vec3 c=texture2D(at,(vec2(1764.,1544.)+clamp(n,-1.05,1.05)*60.)/vec2(1856.,2454.)).rgb;
  c*=(.34+.66*smoothstep(-.02,.42,h))*mix(.62,1.,e.w);w*=1.-.13*exp(-max(d-1.,0.)*8.);w=mix(c,w,smoothstep(.94,1.05,d));
  vec2 g=p-e.xy-vec2(5.3,-4.3);g=vec2(g.x*.86+g.y*.5,g.y*.86-g.x*.5);g.y*=1.7;return mix(w,vec3(.95,.95,.95)*mix(.8,1.,e.w),(1.-smoothstep(1.2,2.9,length(g)))*.92);}
-void main(){vec2 f=(texture2D(fl,(ca+clamp(o,vec2(.012,.008),vec2(.988,.992)))/vec2(10.,5.)).rg*255.-128.)/127.*14./vec2(384.,576.),qa=o-f*t,qb=o+f*(1.-t);
+void main(){vec2 f=(texture2D(fl,(ca+clamp(o,vec2(.012,.008),vec2(.988,.992)))/vec2(10.,5.)).rg*255.-128.)/127.*8./vec2(384.,576.),qa=o-f*t,qb=o+f*(1.-t);
  vec4 A=pose(ca,ra,qa),B=pose(cb,rb,qb);float al=mix(A.a,B.a,t);if(al<.004)discard;vec3 c=mix(A.rgb*A.a,B.rgb*B.a,t)/al;
  vec3 m=mix(emap(ca,qa),emap(cb,qb),t);if(m.g>.2){vec2 p=o*vec2(384.,576.);vec4 e=p.x<mid?e0:e1;float h=m.g*2.2-.6;
   c=mix(c,iris(p,e,c,h),smoothstep(-.09,-.01,h)*(1.-smoothstep(.97,1.04,h)));
@@ -44,9 +44,11 @@ void main(){vec2 f=(texture2D(fl,(ca+clamp(o,vec2(.012,.008),vec2(.988,.992)))/v
  gl_FragColor=vec4(c,al);}`;
 const sh=(t,s)=>{const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))console.error(g.getShaderInfoLog(o));return o};const prog_=(v,f)=>{const p=g.createProgram();g.attachShader(p,sh(g.VERTEX_SHADER,v));g.attachShader(p,sh(g.FRAGMENT_SHADER,f));g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))console.error(g.getProgramInfoLog(p));const u={},n=g.getProgramParameter(p,g.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=g.getActiveUniform(p,i).name;u[a]=g.getUniformLocation(p,a)}return{p,u,a:n=>g.getAttribLocation(p,n)}};
 const A=prog_(VS,FS),D=prog_(BV,BF),B=prog_(HV,HF),grid=g.createBuffer(),quad=g.createBuffer(),vb=g.createBuffer();
-const MC=LV.mc,PO=LV.po,i8=b=>Int8Array.from(atob(b),c=>c.charCodeAt(0)),FB=i8(MC.B),FH=i8(MC.H),FN=i8(MC.N),FU=i8(MC.up),FD=i8(MC.dn),nb_=MC.bx[2]*MC.by[2],nh_=MC.hx[2]*MC.hy[2];
+const MC=LV.mc,PO=LV.po,i8=b=>Int8Array.from(atob(b),c=>c.charCodeAt(0)),FB=i8(MC.B),nb_=MC.bx[2]*MC.by[2],nh_=MC.hx[2]*MC.hy[2];
 /* two sheets of points, body and head, drawn as triangles */
 const net=(nx,ny)=>{const v=[];for(let y=0;y<ny-1;y++)for(let x=0;x<nx-1;x++){const a=y*nx+x;v.push(a,a+1,a+nx,a+1,a+nx+1,a+nx)}return v},TB=net(MC.bx[2],MC.by[2]),TH=net(MC.hx[2],MC.hy[2]),VB=new Float32Array(TB.length*4+24),VH=new Float32Array(TH.length*4),QB=new Float32Array(nb_*2),QH=new Float32Array(nh_*2);
+/* the head is one solid piece: shift, shift, tilt and a hair of nod (per 100 units) */
+const HM=[0,0,0,0],solid=(F,n,t,k)=>{t*=24;if(t<=0||t>=n-1||!k)return;const i=Math.floor(t),f=t-i;for(let j=0;j<4;j++)HM[j]+=(F[i*4+j]+(F[i*4+4+j]-F[i*4+j])*f)*k};
 /* adds a recorded movement at time t (seconds, 24 pictures a second) */
 const play=(to,F,n,cnt,t,k)=>{t*=24;if(t<=0||t>=n-1||!k)return;const i=Math.floor(t),f=t-i,a=i*cnt*2,b=a+cnt*2;for(let j=0;j<cnt*2;j++)to[j]+=(F[a+j]+(F[b+j]-F[a+j])*f)*k};
 g.bindBuffer(g.ARRAY_BUFFER,quad);g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);
@@ -98,12 +100,16 @@ function step(dt,p){t+=dt;still+=dt;const k=s=>calm?1:1-Math.exp(-dt*s);if(windo
  nb-=dt;if(nb<0){bl=1;lb=0;nb=Math.random()<.12?.32:2.6+Math.random()*3.4}bl=Math.max(0,bl-dt*5.6);const lid=calm?0:Math.pow(Math.sin(Math.PI*clamp(bl)),.7);
  /* the recorded movement. It fades out softly as soon as the pointer moves and begins again from rest */
  Gw+=((use||calm||(!live.go&&!test)?0:1)-Gw)*k(use?6.5:3.2);const G=Gw*dance*(use?1:1),A1=AMP*G,br=Math.sin(t*1.55)*dance*(calm?0:1);
- QB.fill(0);QH.fill(0);const LM=[1,0,0,0,1,0];
- for(const t0 of[0,2.62]){const c=cy-t0;play(QB,FB,MC.nA,nb_,c,A1*.3);play(QH,FH,MC.nA,nh_,c,A1*.35);const n=c*24;if(n>0&&n<MC.nA-1){const i=Math.floor(n),f=n-i,a=MC.L[i],b=MC.L[i+1];for(let q=0;q<6;q++)LM[q]+=(a[q]+(b[q]-a[q])*f)*A1}}
- play(QH,FN,MC.nN,nh_,cy-5.25,G*.25*.62);
+ QB.fill(0);HM.fill(0);const LM=[1,0,0,0,1,0];
+ for(const t0 of[0,2.62]){const c=cy-t0;play(QB,FB,MC.nA,nb_,c,A1*MC.Bs);solid(MC.H,MC.nA,c,A1);const n=c*24;if(n>0&&n<MC.nA-1){const i=Math.floor(n),f=n-i,a=MC.L[i],b=MC.L[i+1];for(let q=0;q<6;q++)LM[q]+=(a[q]+(b[q]-a[q])*f)*A1}}
+ solid(MC.N,MC.nN,cy-5.25,G*.62);
  /* he breathes, and looking up or down is the same recorded nod */
  {const [x0,xs,nx]=MC.bx,[y0,ys,ny]=MC.by;for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)QB[(y*nx+x)*2+1]-=br*1.5*ss(1080,760,y0+y*ys)}
- {const [,xs,nx]=MC.hx,ny=MC.hy[2],F=pt>0?FD:FU,k_=Math.abs(pt)*dance*.25*(pt>0?.85:1.25),off_=(yw>0?96:107)*yw*.62/xs;for(let y=0;y<ny;y++){const top=ss(ny-2,ny-6,y);for(let x=0;x<nx;x++){const j=(y*nx+x)*2;QH[j+1]-=br*1.5;const q=clamp(x-off_,0,nx-1.001),a=Math.floor(q),f=q-a,b=(y*nx+a)*2;QH[j]+=(F[b]*(1-f)+F[b+2]*f)*k_*top;QH[j+1]+=(F[b+1]*(1-f)+F[b+3]*f)*k_*top}}}
+ {const F=pt>0?MC.dn:MC.up,k_=Math.abs(pt)*dance*(pt>0?.72:1.1);for(let j=0;j<4;j++)HM[j]+=F[j]*k_;HM[1]-=br*1.5;HM[2]+=yw*.35*dance;
+  /* below the chin the neck goes over into the movement of the chest */
+  const [x0,xs,nx]=MC.hx,[y0,ys,ny]=MC.hy,[bx,bs,bn]=MC.bx,[by,bt,bm]=MC.by;for(let y=0;y<ny;y++){const Y=y0+y*ys,v=(Y-430)/100,w=ss(652,728,Y);for(let x=0;x<nx;x++){const X=x0+x*xs,u=(X-544)/100,j=(y*nx+x)*2;let a=HM[0]-HM[2]*v,b=HM[1]+HM[2]*u+HM[3]*v;
+   if(w>0){const p=(X-bx)/bs,q=clamp((Y-by)/bt,0,bm-1.001),i=Math.floor(p),h=Math.floor(q),f=p-i,e=q-h,z=(h*bn+i)*2,m=c=>mix(mix(QB[z+c],QB[z+2+c],f),mix(QB[z+bn*2+c],QB[z+bn*2+2+c],f),e);a=mix(a,m(0),w);b=mix(b,m(1),w)}
+   QH[j]=a;QH[j+1]=b}}}
  LM[5]-=br*.5;const B_=[LM[0],LM[3],LM[1],LM[4],LM[2],LM[5]];
  {const [x0,xs,nx]=MC.bx,[y0,ys]=MC.by;let o=0;for(const n of TB){const X=x0+(n%nx)*xs,Y=y0+Math.floor(n/nx)*ys;VB[o++]=X;VB[o++]=Y;VB[o++]=X+QB[n*2];VB[o++]=Y+QB[n*2+1]}
   for(const[X,Y]of[[250,730],[830,730],[250,1140],[830,730],[830,1140],[250,1140]]){VB[o++]=X;VB[o++]=Y;VB[o++]=B_[0]*X+B_[2]*Y+B_[4];VB[o++]=B_[1]*X+B_[3]*Y+B_[5]}}
