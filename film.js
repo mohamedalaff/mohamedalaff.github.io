@@ -2,7 +2,14 @@
    standing in the 3D scenes. His head follows the pointer, clips play for the bigger moments. */
 window.filmKit=function(T,M){
  const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ss=(a,b,v)=>{v=cl((v-a)/(b-a));return v*v*(3-2*v)};
- const tex=(src,cb)=>{const t=new T.Texture();t.minFilter=t.magFilter=T.LinearFilter;t.generateMipmaps=false;t.flipY=false;t.premultiplyAlpha=false;const i=new Image();i.onload=()=>{const go=()=>{t.image=i;t.needsUpdate=true;t.ok=true;cb&&cb(t)};i.decode?i.decode().then(go,go):go()};i.src=src;return t};
+ /* pictures are unpacked beside the page and handed to the graphics card one at a time, in a quiet moment, so nothing stutters while someone scrolls */
+ const line=[],idle=window.requestIdleCallback?f=>requestIdleCallback(f,{timeout:250}):f=>setTimeout(f,30);let busy_=false;
+ const pump=()=>{if(busy_||!line.length)return;busy_=true;idle(()=>{const f=line.shift();try{f()}finally{busy_=false;pump()}})};
+ const tex=(src,cb)=>{const t=new T.Texture();t.minFilter=t.magFilter=T.LinearFilter;t.generateMipmaps=false;t.flipY=false;t.premultiplyAlpha=false;
+  const got=i=>{line.push(()=>{t.image=i;t.needsUpdate=true;if(M&&M.initTexture)M.initTexture(t);t.ok=true;cb&&cb(t)});pump()};
+  const old=()=>{const i=new Image();i.onload=()=>{const go=()=>got(i);i.decode?i.decode().then(go,go):go()};i.src=src};
+  /* only where the browser is known to keep see-through colours untouched */
+  if(window.createImageBitmap&&/Chrome\//.test(navigator.userAgent))fetch(src).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>createImageBitmap(b,{premultiplyAlpha:'none',colorSpaceConversion:'none'})).then(got).catch(old);else old();return t};
  const VS=`uniform vec3 uF,uX,uY,uZ,uD;uniform vec4 uQ;varying vec2 vU;void main(){vU=uv;vec2 q=vec2(mix(uQ.x,uQ.z,uv.x),mix(uQ.y,uQ.w,uv.y));
   vec4 P=projectionMatrix*viewMatrix*vec4(uF+uX*q.x+uY*q.y,1.),U=projectionMatrix*viewMatrix*vec4(uF+uD+uX*q.x+uZ*q.y,1.);P.z=U.z/U.w*P.w;gl_Position=P;}`;
  const FS=`precision highp float;uniform sampler2D A,V,H,L;uniform vec4 uB,uC,uE,uN;uniform vec2 uLS,uLK,uLG;uniform vec2 uS,uK,uM;uniform float uv_,uBr,uO,uHk,uL;uniform vec3 uT;varying vec2 vU;
