@@ -291,8 +291,8 @@ function shadow(x,y,z,s,h){h+=jy*1.4;shad.visible=s>.02;shad.position.set(x,y+.0
 /* the turn of a page as one performance. Every filmed frame knows how far his hips travel, so his feet never slide */
 const TALL=PS*2.1,FPX=filmFlip.px*TALL,HIP=(545-505)*.819/1640*TALL,HIPE=(569-520)/1737*TALL;
 const PLAY=[0,1].map(hard=>{const Q=filmFlip.seq,E=[];let t=0,x=hard?EX:HX;const add=(n,sp)=>{const o=[];for(const[c,m,dx,dt,cutt,hx,hy]of Q[n]){t+=(E.length?dt:0)*sp;x+=dx*FPX;const e=[t,c,m,x,cutt,hx,hy];E.push(e);o.push(e)}return o},T_=o=>o[o.length-1];
- add(hard?'rev':'walk',hard?.8:.6);const r=T_(add('reach',.85)),l=T_(add('lift',2.4)),p=T_(add(hard?'shove':'push',.8)),z=T_(add('rel',.85)),t1=z[0];
- return{E,t1,hard,l0:r[0]/t1,l1:l[0]/t1,p1:p[0]/t1,r,l,p,z}});
+ add(hard?'rev':'walk',hard?.75:.6);const r=T_(add(hard?'reachh':'reach',hard?.9:1)),mt_=T_(add(hard?'meeth':'meet',1)),l=T_(add('lift',.85)),p=T_(add(hard?'shove':'push',.8)),z=T_(add('rel',.85)),t1=z[0];
+ return{E,t1,hard,l0:r[0]/t1,lm:mt_[0]/t1,mt:mt_,l1:l[0]/t1,p1:p[0]/t1,r,l,p,z}});
 const playAt=(P_,u)=>{const E=P_.E,t=u*P_.t1;let a=0,b=E.length-1;while(b-a>1){const c=a+b>>1;E[c][0]<=t?a=c:b=c}const k=clamp((t-E[a][0])/Math.max(1e-4,E[b][0]-E[a][0]));return[E[a],E[b],k]};
 const LAND=.968,over=(v,h)=>h*v+(1-h)*v*v*(3-2*v);
 /* how far the turn is, for light, colours and camera */
@@ -303,16 +303,17 @@ const ground=x=>mix(0,GF,ss(5.08,5.36,x)),footing=x=>mix(0,GF,ss(4.8,5.6,x));
 const hP=new T.Vector3,hG={x:0,y:0};
 /* the point he holds: seen from the camera his hand and the edge of the page must be one and the same */
 const grip=(x,hx,hy,z)=>{fT.point(x,footing(x),EZ,TALL,cam,-hx,hy,hP);const C=cam.position,k=(z-C.z)/(hP.z-C.z);hG.x=C.x+(hP.x-C.x)*k;hG.y=C.y+(hP.y-C.y)*k;return hG};
-const flatZ=(x,hx,hy)=>{fT.point(x,footing(x),EZ,TALL,cam,-hx,hy,hP);const C=cam.position,k=(C.y-.05)/Math.max(.1,C.y-hP.y);return Math.min(EZ,C.z+(hP.z-C.z)*k)};
 /* where he must stand so that his hands are on the edge of a sheet of length L */
-const stand=(hx,hy,z,L)=>{let x=5.8;for(let n=0;n<7;n++){const g=grip(x,hx,hy,z===null?flatZ(x,hx,hy):z),y=clamp(g.y,.02,L*.8);x+=Math.sqrt(L*L-y*y)*.997-g.x}return x};
-function flip(i,A,B,u,m){const P_=PLAY[i?0:1],[a,b,k]=playAt(P_,u),K=b[4]?ss(.15,.85,k):ss(.34,.66,k),tr=mix(a[3],b[3],k),hx=mix(a[5],b[5],K),hy=mix(a[6],b[6],K),l=leaves[i],L=l.w,hz=EZ-.1,{r,l:lf,p,z,l0,l1,p1}=P_;let x;
- const xc=stand(r[5],r[6],null,L);
- if(u<=l0)x=tr+(xc-r[3])*(u/l0);
- else if(u<=l1){const q_=ss(0,1,(u-l0)/(l1-l0)),z_=mix(flatZ(xc,r[5],r[6]),hz,q_);x=stand(hx,hy,z_,L);const g=grip(x,hx,hy,z_);hG.y=Math.max(.02,g.y)}
+const stand=(hx,hy,z,L)=>{let x=5.8;for(let n=0;n<7;n++){const g=grip(x,hx,hy,z),y=clamp(g.y,.02,L*.8);x+=Math.sqrt(L*L-y*y)*.997-g.x}return x};
+function flip(i,A,B,u,m){const P_=PLAY[i?0:1],[a,b,k]=playAt(P_,u),K=k,tr=mix(a[3],b[3],k),hx=mix(a[5],b[5],K),hy=mix(a[6],b[6],K),l=leaves[i],L=l.w,hz=EZ-.1,{mt:q0,l:lf,p,z,l0,lm,l1,p1}=P_;let x;
+ /* the page comes up to meet his hands, and from there on both hands are on it */
+ const xc=stand(q0[5],q0[6],hz,L);
+ if(u<=lm){x=tr+(xc-q0[3])*ss(0,1,u/lm);if(u>l0){const e=ss(0,1,(u-l0)/(lm-l0));grip(xc,q0[5],q0[6],hz);hG.x=mix(L,hG.x,e);hG.y=mix(.02,hG.y,e)}}
+ else if(u<=l1){x=stand(hx,hy,hz,L);grip(x,hx,hy,hz)}
  else{const xl=stand(lf[5],lf[6],hz,L),dr=HX-(xl+z[3]-lf[3]),X=(tr_,u_)=>xl+tr_-lf[3]+dr*(u_-l1)/(1-l1);x=X(tr,u);if(u<=p1)grip(x,hx,hy,hz);else grip(X(p[3],p1),p[5],p[6],hz)}
  if(u>l0){let[a0,a1]=arcTo(hG.x,Math.max(.02,hG.y),L);if(P_.hard)a0=a1=Math.atan2(Math.max(.02,hG.y),hG.x);
   if(u>p1){const v=clamp((u-p1)/(LAND-p1)),e=over(v,.35);if(P_.hard)a0=a1=mix(a0,Math.PI,e);else{a0=mix(a0,Math.PI,ss(0,.66,v));a1=mix(a1,Math.PI,e)}}turnA(l,a0,a1)}
+ fT.m.material.depthTest=!(u>l0&&u<mix(p1,1,.5));
  const gy=footing(x);fT.cell(a[1],a[2],b[1],b[2],K);fT.at=[x,gy];place(x,gy,EZ,PS);turnTo(0);act({stand:1},[0,0,0,0]);shadow(x,ground(x),EZ+.05,PS*.86,0)}
 let landed=0,atI=-1;
 const camPitch=(x,y,z)=>Math.atan2(cam.position.y-y-TALL*.6,Math.hypot(cam.position.x-x,cam.position.z-z));
@@ -427,15 +428,15 @@ function phStep(dt){const T=rawA(),D=T-A,d=Math.abs(D);if(d<1e-5){if(window.phA!
 const rawC=()=>{const a=rawA();return a<0||a>=1?a:.26+.74*a};
 if(TCH){
  if(/[?&]fps/.test(location.search)){const o=document.body.appendChild(document.createElement('pre'));o.style.cssText='position:fixed;left:8px;bottom:80px;z-index:99;margin:0;padding:8px;background:#000c;color:#7f7;font:13px monospace;pointer-events:none';let c=0,m=0,l=0,s0=0;const f=n=>{requestAnimationFrame(f);c++;m=Math.max(m,n-l);l=n;if(n-s0>1000){o.textContent=c+' fps  max '+Math.round(m)+'ms\nat '+A.toFixed(2)+'\nq '+(window.gov||{}).q+'  '+innerWidth+'x'+innerHeight+'@'+devicePixelRatio+' lost '+(window.GLlost?GLlost():'?');c=0;m=0;s0=n}};requestAnimationFrame(f)}}
-function glide(dt){const y=scrollY;if(gl){gl.t+=dt;const u=clamp(gl.t/gl.d),e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;scrollTo({top:mix(gl.a,gl.b,e),behavior:'instant'});lastY=scrollY;if(u>=1)gl=null;return}
- if(Math.abs(y-lastY)>.5){dirY=Math.sign(y-lastY);lastY=y;quiet=0;return}quiet+=dt;if(!moved||innerHeight<50||calm||touch_||quiet<.22||drag||document.querySelector('dialog[open]'))return;const lp=$('#intro')?live_p():1,c=TCH?rawC():lp<1?lp-1:target;if(REST.some(q=>c>=q[0]-.004&&c<=q[1]+.004))return;let to=null;for(const q of REST){if(dirY>0&&q[0]>c){to=q[0]+(q[0]>=1&&q[0]<6?.02:q[0]===.39?.03:0);break}if(dirY<0&&q[1]<c)to=q[1]-.01}if(to===null)return;const b=yOf(to);gl={a:y,b,t:0,d:c>.45&&c<5&&to>.4?clamp(Math.abs(to-c)*(TCH?9:11),.7,TCH?5.4:6.4):clamp(Math.abs(b-y)/innerHeight*1.15,.55,2.4)}}
+function glide(dt){const y=scrollY;if(gl){gl.t+=dt;const u=clamp(gl.t/gl.d),e=.5-.5*Math.cos(Math.PI*u);scrollTo({top:mix(gl.a,gl.b,e),behavior:'instant'});lastY=scrollY;if(u>=1)gl=null;return}
+ if(Math.abs(y-lastY)>.5){dirY=Math.sign(y-lastY);lastY=y;quiet=0;return}quiet+=dt;if(!moved||innerHeight<50||calm||touch_||quiet<.22||drag||document.querySelector('dialog[open]'))return;const lp=$('#intro')?live_p():1,c=TCH?rawC():lp<1?lp-1:target;if(REST.some(q=>c>=q[0]-.004&&c<=q[1]+.004))return;let to=null;for(const q of REST){if(dirY>0&&q[0]>c){to=q[0]+(q[0]>=1&&q[0]<6?.02:q[0]===.39?.03:0);break}if(dirY<0&&q[1]<c)to=q[1]-.01}if(to===null)return;const b=yOf(to);gl={a:y,b,t:0,d:c>.45&&c<5&&to>.4?clamp(Math.abs(to-c)*(TCH?7:7.6),.6,TCH?4.2:4.6):clamp(Math.abs(b-y)/innerHeight*1.15,.55,2.4)}}
 /* one scene per frame is drawn small under the opening, so nothing has to load while someone scrolls */
 const WARM=[.05,.3,.7,1.2,1.7,2.2,2.7,3.2,3.7,4.2,4.7,5.2,5.6,5.9,6.08,6.25,6.45,6.7,6.92,.05,1.2,2.2,3.2,4.2,5.2,5.5,5.62,5.75,5.9];let wn=-1,wT=0;
 function warm(now){if(wn>=WARM.length+1)return false;const done=()=>{wn=99;R.setPixelRatio(pr(cv.clientWidth,cv.clientHeight));R.setSize(cv.clientWidth,cv.clientHeight,false);cur=target;born=null;if(window.live)live.go=true;return false};
  if(!window.live||!live.solid||live.p>(TCH?.8:.6)||hold)return done();if(TCH&&wn>=0&&A>-.99&&A<-.645)return false;if(printed===null)return false;if(wn<0){if(!wT)wT=now;if(Object.keys(pics).length<Object.keys(IMG).length&&now-wT<4000)return true;wn=0;R.setPixelRatio(.2);R.setSize(cv.clientWidth,cv.clientHeight,false)}
  if(wn===WARM.length){drawBye(clock+=.03,.03,0);wn++;return done()}cur=WARM[wn++];draw(clock+=.03,.03);return true}
 let skip=0,barN=0;let hold=false;function frame(now){requestAnimationFrame(frame);if(hold)return;const rdt=Math.min(.1,(now-t0)/1000),dt=Math.min(.04,rdt);t0=now;if(document.hidden||innerHeight<50)return;if(window.gov&&gov.q!==gq)regrade();if(TCH&&wn<99)phStep(rdt);if(warm(now))return;if($('#work').getBoundingClientRect().top<-5){gl=null;const q=$('#contact').getBoundingClientRect().top;if(q<innerHeight){if(TCH){words_(-9);A=rawA()}clock+=dt;drawBye(clock,dt,q)}return}if(++barN%6===0)TCH?read():bars();clock+=dt;if(TCH&&wn>=99)phStep(rdt);glide(dt);if(window.live&&live.solid&&live.p<.7&&++skip>4&&printed!==null)return;
- if(TCH||Math.abs(target-cur)>1.7||calm)cur=target;else cur=mix(cur,target,1-Math.exp(-dt*6));draw(clock,dt)}
+ if(TCH||Math.abs(target-cur)>1.7||calm)cur=target;else cur=mix(cur,target,1-Math.exp(-dt*9));draw(clock,dt)}
 let vo=[];const words_=u=>S.forEach((q,n)=>{if(!n)return;const c=u-n,o=n===6?ss(.27,.4,c):c<0||c>1?0:ss(0,.02,c)*(1-(n===5?ss(.5,.56,c):ss(.43,.5,c))),k=o.toFixed(2);if(vo[n]===k)return;vo[n]=k;if(n===6)document.documentElement.classList.toggle('inroom',o>.5);const e=q.firstElementChild;e.style.opacity=k;e.style.visibility=o>.01?'visible':'hidden'});function draw(t,dt){if(born===null)born=t;if(TCH)words_(cur);const sc=Math.min(6,Math.floor(cur)),f=cur-sc,i=Math.min(sc,5),room=sc===6,tn=!room&&i<5?flipT(flipU(i,f),!i):0,k=ss(0,1,tn),zm=sc===5?ss(.62,.97,f):0;px=mix(px,mx,.05);py=mix(py,my,.05);const m=calm?0:t;bk.visible=!room;wd.visible=room;if(!room)TAGS.forEach(q=>q[0].style.opacity=0);U.dust.visible=!room;if(room){drawWorld(f,t,dt);if(!hush)R.render(W,cam);P.forEach(p=>{p.on=false;p.e.forEach(e=>e.q=e.v=0)});return}lastF=0;hot=null;if(cam.fov!==30){cam.fov=30;cam.updateProjectionMatrix()}if(W.fog){W.fog.near=900;W.fog.far=1000}
  if(tn>.02&&!wasTurn)wasTurn=true;else if(tn<=.02)wasTurn=false;
  leaves.forEach((l,n)=>{if(!(n===i&&tn>0&&tn<1&&fT))turn(l,n<i?1:n===i?tn:0);const act=n===i&&tn>0;l.f.position.y=l.b.position.y=act?.03:(n<i?.0:0)+(n===i?.012:n===i-1?.012:n<i?-.004*(i-n):-.004*(n-i));l.f.visible=l.b.visible=n>=i-1&&n<=i+1});
