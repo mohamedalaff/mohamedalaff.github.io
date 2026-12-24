@@ -103,13 +103,12 @@ function step(dt,p){t+=dt;still+=dt;const k=s=>calm?1:1-Math.exp(-dt*s);if(windo
  mt-=dt;if(mt<0){mood=mood?0:1;mt=mood?1.1+Math.random():3+Math.random()*3.5}sm=Math.max(0,sm-dt);b2+=(((sm>0?1:0)*7+mood*3.2*(1-(sm>0?1:0)))-b2)*k(10);
  /* the dance, timed on the reference: hips go one way, the head tips the other way with two small lifts on each side,
     the tablet follows late. When the pointer moves the body calms down and only the head turns */
- grv+=((calm||!live.go&&!test?0:mix(1,.16,seen?1-ss(1.1,2.2,still):0))-grv)*k(still<.2?5:2);const G=grv*dance*.5,w=t*2*Math.PI/2.15,sw=(a,b=.13)=>(Math.sin(a)+b*Math.sin(3*a))/(1-b*.55),lift=a=>(1-Math.cos(4*a))/2,
-  hd=sw(w),hp=-sw(w-.42),tb=-sw(w-.95,.08),bobH=lift(w*1.),bobT=lift(w-.32);
+ grv+=((calm||!live.go&&!test?0:mix(1,.16,seen?1-ss(1.1,2.2,still):0))-grv)*k(still<.2?5:2);const G=grv*dance*(.86+.14*Math.sin(t*.7)),w=t*2*Math.PI/1.12,go=Math.cos(w),gl=Math.cos(w-.42),gh=Math.cos(w-.2);
  /* chest leans from the middle: hips go one way, shoulders the other, one shoulder up and one down. Head tips further than the chest */
- const dip=lift(w-.18),tr=sw(w-.36,.06)*.060*G+yw*.010*dance,ty_=-dip*6*G,tx_=-sw(w-.62,.06)*4*G,twist=clamp(sw(w-.5,.0)*.075*G+yw*.07*dance,-.16,.16);
- const M=rt(tr,374,830,tx_,ty_),B_=rt(tb*.011*G,378,1036,tb*17*G+twist*70,-bobT*6*G);
- const nk=[M[0]*374+M[2]*575+M[4]+Math.sin(twist)*40,M[1]*374+M[3]*575+M[5]],hr=hd*.108*G+yw*.040*dance;
- const N=rt(hr,374,545,nk[0]-374+hd*3*G+yw*5*dance,nk[1]-575-bobH*7*G+pt*2*dance);
+ const tr=gl*.0205*G+yw*.010*dance,tx_=gl*4*G,ty_=Math.sin(t*1.7)*1.2*dance,twist=clamp(Math.cos(w-.7)*.045*G+yw*.07*dance,-.16,.16);
+ const M=rt(tr,374,1290,tx_,ty_),B_=rt(go*.006*G,378,1036,go*7.5*G+twist*26,ty_*.7+(1-Math.cos(2*w))*.9*G);
+ const nk=[M[0]*374+M[2]*575+M[4]+Math.sin(twist)*40,M[1]*374+M[3]*575+M[5]],hr=-Math.cos(w+.12)*.064*G+yw*.040*dance;
+ const N=rt(hr,374,545,nk[0]-374+(gh*13.5-gl*18)*.55*G+yw*5*dance,nk[1]-575+pt*2*dance);
  /* upper arms: a bone from the shoulder on the chest to the elbow on the forearm */
  const ap=(m,x,y)=>[m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]],bone=(sx,sy,ex,ey)=>{const a=ap(M,sx,sy),b=ap(B_,ex,ey),ux=ex-sx,uy=ey-sy,vx=b[0]-a[0],vy=b[1]-a[1],q=ux*ux+uy*uy,c=(ux*vx+uy*vy)/q,d=(ux*vy-uy*vx)/q;return[c,d,-d,c,a[0]-c*sx+d*sy,a[1]-d*sx-c*sy]},UL=bone(98,700,42,985),UR=bone(676,700,722,985);
  const im=inv(...M),off=()=>{for(let i=0;i<5;i++)g.disableVertexAttribArray(i)};let u=A.u;
