@@ -77,8 +77,8 @@ const gov=window.gov={q:1,lv:0,med:0};{const L=[1,.8,.64,.5];let a=[],l=0,was=0,
  if(was&&m>was*.92){lock=true;gov.lv=Math.max(0,gov.lv-1);gov.q=L[gov.lv];return}was=0;if(m>20.5&&gov.lv<3){was=m;gov.q=L[++gov.lv];arm=n+400}};requestAnimationFrame(f)}
 const TURN=.135;let ho='',W=0,H=0,gq=1,dpr=1,s0=1,s1=1,C0=[0,0],C1=[370,1036],port=false;
 function size(){W=host.clientWidth;H=host.clientHeight;dpr=Math.min(devicePixelRatio||1,PHN?1.75:2,Math.sqrt(6e6/(W*H||1)))*gov.q;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);port=W/H<.95;
- s0=port?Math.min(W/770,H*.74/1190):H/1196;s1=Math.max(W/188,H/346);const cx=port?374:374-(W/H<1.35?W*.06/s0:0);C0=[cx,1262-H/2/s0]}
-addEventListener('resize',size);size();
+ s0=port?Math.min(W/770,Math.max(.2,(H-hl.offsetTop-hl.offsetHeight-12)/1165)):H/1196;s1=Math.max(W/188,H/346);const cx=port?374:374-(W/H<1.35?W*.06/s0:0);C0=[cx,1262-H/2/s0]}
+addEventListener('resize',size);size();if(document.fonts)Promise.all(['50px Pacifico','43px "Instrument Serif"','italic 43px "Instrument Serif"'].map(f=>document.fonts.load(f))).then(size,()=>{});
 let mx=0,my=0,seen=false,still=9,ps=0,t=0,gx=0,gy=0,hx=0,hy=0,yw=0,pt=0,wx=0,wy=0,wt=1,grv=0,bl=0,nb=1.6,sm=0,br=0,b2=0,mood=0,mt=3,wave=0,test=false,on=true;
 addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1;seen=true;still=0},{passive:true});
 document.addEventListener('pointerleave',()=>{still=9});
