@@ -1,1 +1,1 @@
-window.LV={hn:[25735, 151356],hz:"a/8b280645.bin",torso:"a/2b0d1a89.webp",arms:"a/a5cc3f7e.webp",head:"a/1fab7487.webp",skin:"a/a51a2a03.webp",m1:"a/55b5492c.webp",m3:"a/9da8a361.webp",m2:"a/f99d1044.webp",eye:"a/c2ee4f12.webp",s:{torso:"a/bca2ce07.webp",arms:"a/93e57d21.webp",m3:"a/f15ccbbf.webp",m1:"a/d46df5b6.webp"}};
+window.LV={at:"a/768c5fb5.webp",aa:"a/abdb7740.webp",hs:"a/c43a968c.webp",ha:"a/54ed48ae.webp",m2:"a/805b20a7.webp",s:{at:"a/aa03924c.webp",aa:"a/fdc6986f.webp",hs:"a/568b6228.webp",ha:"a/fd831da4.webp"}};
