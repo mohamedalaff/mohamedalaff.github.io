@@ -26,8 +26,8 @@ void main(){vec2 p=vec2(o.x,o.y-79.)*1.7185,q=part<.5?p-vec2(0.,840.):p-vec2(440
 HV=`attribute vec4 a;uniform vec2 res,C;uniform float S;varying vec2 o;
 void main(){o=a.xy;vec2 t=(a.zw-C)*S/(res*.5);gl_Position=vec4(t.x,-t.y,0.,1.);}`,
 HF=`precision highp float;uniform sampler2D at,aa,hs,ha,em,fl,bk;uniform vec2 ca,cb;uniform float t,ra,rb,lid,mid;uniform vec4 e0,e1;varying vec2 o;
-vec4 pose(vec2 c,float hi,vec2 q){vec2 k=clamp(q,vec2(.006,.004),vec2(.994,.996));if(hi>.5){vec2 u=(vec2(1000.,1464.)+clamp(q*vec2(659.9,989.9),vec2(4.),vec2(656.,986.)))/vec2(1856.,2454.);return vec4(texture2D(at,u).rgb,texture2D(aa,u).r);}
- vec2 u=(c+k)/vec2(10.,5.);return vec4(texture2D(hs,u).rgb,texture2D(ha,u).r);}
+vec4 pose(vec2 c,float hi,vec2 q){vec2 k=clamp(q,vec2(.006,.004),vec2(.994,.996)),u=(c+k)/vec2(10.,5.);vec4 p=vec4(texture2D(hs,u).rgb,texture2D(ha,u).r);
+ if(hi>0.){u=(vec2(1000.,1464.)+clamp(q*vec2(659.9,989.9),vec2(4.),vec2(656.,986.)))/vec2(1856.,2454.);p=mix(p,vec4(texture2D(at,u).rgb,texture2D(aa,u).r),hi);}return p;}
 vec3 emap(vec2 c,vec2 q){float y=(q.y*576.-240.)/64.;if(y<.02||y>.98)return vec3(0.);return texture2D(em,vec2((c.x+clamp(q.x,.004,.996))/10.,(c.y+y)/5.)).rgb;}
 vec3 shut(vec2 c,vec2 q,float k){float y=clamp((q.y*576.-240.)/64.,.01,.99);return texture2D(bk,vec2((c.x+clamp(q.x,.004,.996))/10.,(c.y+k+y)/10.)).rgb;}
 /* one iris for both eyes and every pose, so his eyes never change colour */
@@ -68,7 +68,7 @@ function size(){W=host.clientWidth;H=host.clientHeight;dpr=Math.min(devicePixelR
  /* the page waits on the screen, as large as the screen lets it */
  let a=1e9,b=0,c=1e9,d=0;const t0=scr.style.transform;scr.style.transform='none';for(const q of scr.querySelectorAll('p')){const e=q.getBoundingClientRect();a=Math.min(a,e.left);b=Math.max(b,e.right);c=Math.min(c,e.top);d=Math.max(d,e.bottom)}scr.style.transform=t0;fit=clamp(Math.min(529*.9/(b-a||1),335*.86/(d-c||1))*s1,.6,2.6)}
 addEventListener('resize',size);size();if(document.fonts)Promise.all(['50px Pacifico','43px "Instrument Serif"','italic 43px "Instrument Serif"'].map(f=>document.fonts.load(f))).then(size,()=>{});
-const CY=9.6,AMP=.66;let was=null,clk=0,side=1,vy=0,vp=0,lb=9,Gw=0,mx=0,my=0,seen=false,still=9,ps=0,t=0,gx=0,gy=0,hx=0,hy=0,yw=0,pt=0,wx=0,wy=0,wt=1,grv=0,bl=0,nb=1.6,sm=0,br=0,b2=0,mood=0,mt=3,wave=0,test=false,on=true;
+const CY=12.6,AMP=.66;let was=null,clk=0,side=1,vy=0,vp=0,lb=9,Gw=0,mx=0,my=0,seen=false,still=9,ps=0,t=0,gx=0,gy=0,hx=0,hy=0,yw=0,pt=0,wx=0,wy=0,wt=1,grv=0,bl=0,nb=1.6,sm=0,br=0,b2=0,mood=0,mt=3,wave=0,test=false,on=true;
 addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1;seen=true;still=0},{passive:true});
 document.addEventListener('pointerleave',()=>{still=9});
 addEventListener('pointerdown',e=>{if(on&&ps<.03&&!e.target.closest('a,button')){sm=1.6;br=7;nb=0}},{passive:true});
@@ -88,13 +88,13 @@ function step(dt,p){t+=dt;still+=dt;const k=s=>calm?1:1-Math.exp(-dt*s);if(windo
  wt-=dt;if(wt<0){wt=1+Math.random()*2.2;const r=Math.random();wx=r<.6?0:(Math.random()*2-1)*.42;wy=r<.6?0:(Math.random()-.4)*.3}
  const act=seen&&!calm&&still<1.5,use=act?1:0,dn=ss(.02,.3,z),HX=((540-C[0])*s+W/2),HY=((432-C[1])*s+H/2),dx=(mx+1)/2*W-HX,dy=(my+1)/2*H-HY,dd=Math.hypot(dx,dy,H*.24);
  if(act!==was){was=act;if(!act){clk=0;side=Math.random()<.5?-1:1}}clk+=dt;
- /* left alone: he grooves, nods, glances to a side and comes back */
- const cy=clk%CY,gl0=calm?0:ss(5.5,5.75,cy)*(1-ss(6.9,7.15,cy))*side;if(cy<dt)side=-side;
- const gxT=mix(gl0*.62,dx/dd,use),gyT=mix(Math.abs(gl0)*-.05,dy/dd,use),edge=dx>0?dx/Math.max(60,W-HX):dx/Math.max(60,HX);
- const hxT=mix(mix(gl0*.30,clamp(.62*edge+.40*dx/dd,-1,1),use),0,dn),hyT=mix(mix(0,clamp(dy/dd*.85,-1,1),use),.9,dn);
+ /* left alone: he grooves, then simply stands, breathes and takes one slow look to a side */
+ const cy=clk%CY,gl0=calm?0:ss(7.2,8,cy)*(1-ss(10,10.9,cy))*side;if(cy<dt)side=-side;
+ const gxT=mix(gl0*.42,dx/dd,use),gyT=mix(Math.abs(gl0)*-.05,dy/dd,use),edge=dx>0?dx/Math.max(60,W-HX):dx/Math.max(60,HX);
+ const hxT=mix(mix(gl0*.26,clamp(.62*edge+.40*dx/dd,-1,1),use),0,dn),hyT=mix(mix(0,clamp(dy/dd*.85,-1,1),use),.9,dn);
  /* the head has weight: it starts soft, catches up and settles without a jump. The eyes are there first */
  const sp=(x,v,T,o)=>{const e=Math.exp(-o*dt),c=x-T,q=(v+o*c)*dt;return[T+(c+q)*e,(v-o*q)*e]};
- if(calm){yw=hxT;pt=hyT}else{const O=use?8.2:3.6;[yw,vy]=sp(yw,vy,hxT,O);[pt,vp]=sp(pt,vp,hyT,O)}
+ if(calm){yw=hxT;pt=hyT}else{const O=use?8.2:2.6;[yw,vy]=sp(yw,vy,hxT,O);[pt,vp]=sp(pt,vp,hyT,O)}
  gx+=(clamp(mix(gxT*1.35-yw*.34,0,dn),-1,1)-gx)*k(24);gy+=(clamp(mix(gyT*1.35-pt*.25,.9,dn),-1,1)-gy)*k(24);
  if(use&&Math.abs(hxT-yw)>.75&&nb<2&&bl<=0&&lb>1.6)nb=0;lb+=dt;
  nb-=dt;if(nb<0){bl=1;lb=0;nb=Math.random()<.12?.32:2.6+Math.random()*3.4}bl=Math.max(0,bl-dt*5.6);const lid=calm?0:Math.pow(Math.sin(Math.PI*clamp(bl)),.7);
@@ -102,7 +102,6 @@ function step(dt,p){t+=dt;still+=dt;const k=s=>calm?1:1-Math.exp(-dt*s);if(windo
  Gw+=((use||calm||(!live.go&&!test)?0:1)-Gw)*k(use?6.5:3.2);const G=Gw*dance*(use?1:1),A1=AMP*G,br=Math.sin(t*1.55)*dance*(calm?0:1);
  QB.fill(0);HM.fill(0);const LM=[1,0,0,0,1,0];
  for(const t0 of[0,2.62]){const c=cy-t0;play(QB,FB,MC.nA,nb_,c,A1*MC.Bs);solid(MC.H,MC.nA,c,A1);const n=c*24;if(n>0&&n<MC.nA-1){const i=Math.floor(n),f=n-i,a=MC.L[i],b=MC.L[i+1];for(let q=0;q<6;q++)LM[q]+=(a[q]+(b[q]-a[q])*f)*A1}}
- solid(MC.N,MC.nN,cy-5.25,G*.62);
  /* he breathes, and looking up or down is the same recorded nod */
  {const [x0,xs,nx]=MC.bx,[y0,ys,ny]=MC.by;for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)QB[(y*nx+x)*2+1]-=br*1.5*ss(1080,760,y0+y*ys)}
  {const F=pt>0?MC.dn:MC.up,k_=Math.abs(pt)*dance*(pt>0?.72:1.1);for(let j=0;j<4;j++)HM[j]+=F[j]*k_;HM[1]-=br*1.5;HM[2]+=yw*.35*dance;
@@ -126,7 +125,7 @@ function step(dt,p){t+=dt;still+=dt;const k=s=>calm?1:1-Math.exp(-dt*s);if(windo
  const nT=TB.length,nR=6,lay=(part,a,n)=>{off();u=D.u;g.useProgram(D.p);g.bindBuffer(g.ARRAY_BUFFER,grid);if(!part)g.bufferData(g.ARRAY_BUFFER,VB,g.DYNAMIC_DRAW);l=D.a('a');g.enableVertexAttribArray(l);g.vertexAttribPointer(l,4,g.FLOAT,false,0,0);cam(u);g.uniform3f(u.glc,.9255,.898,.847);g.uniform1f(u.fog,ss(.7,1,z));g.uniform1f(u.part,part);g.drawArrays(g.TRIANGLES,a,n)};
  lay(0,0,nT);
  if((C[1]-760)*s<H/2){off();u=B.u;g.useProgram(B.p);g.bindBuffer(g.ARRAY_BUFFER,vb);g.bufferData(g.ARRAY_BUFFER,VH,g.DYNAMIC_DRAW);l=B.a('a');g.enableVertexAttribArray(l);g.vertexAttribPointer(l,4,g.FLOAT,false,0,0);cam(u);const E0=eyeU(0),E1=eyeU(1);
-  g.uniform2f(u.ca,pi%10,Math.floor(pi/10));g.uniform2f(u.cb,(pi+1)%10,Math.floor((pi+1)/10));g.uniform1f(u.t,pf);g.uniform1f(u.ra,pi===26?1:0);g.uniform1f(u.rb,pi+1===26?1:0);g.uniform1f(u.lid,lid);g.uniform1f(u.mid,(lerp(0,0)+lerp(1,0))/2);g.uniform4f(u.e0,...E0);g.uniform4f(u.e1,...E1);g.drawArrays(g.TRIANGLES,0,TH.length)}
+  g.uniform2f(u.ca,pi%10,Math.floor(pi/10));g.uniform2f(u.cb,(pi+1)%10,Math.floor((pi+1)/10));g.uniform1f(u.t,pf);g.uniform1f(u.ra,pi===26?dn:0);g.uniform1f(u.rb,pi+1===26?dn:0);g.uniform1f(u.lid,lid);g.uniform1f(u.mid,(lerp(0,0)+lerp(1,0))/2);g.uniform4f(u.e0,...E0);g.uniform4f(u.e1,...E1);g.drawArrays(g.TRIANGLES,0,TH.length)}
  lay(1,nT,nR);
  const ap=(m,x,y)=>[m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]];
  /* the page on the glass sticks to the tablet, then becomes the page itself */
