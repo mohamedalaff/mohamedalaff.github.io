@@ -50,18 +50,12 @@ function bars(){const y=30,H=innerHeight;let a=null,b=null;for(const[e,c]of LOW)
  if(TCH){const v=A>5.73&&A<6.27&&!a&&!(L&&L.solid)?'0':'1';if(hdr.style.opacity!==v){hdr.style.opacity=v;hdr.style.pointerEvents=v==='0'?'none':''}}const dm=document.querySelector('dialog[open]');edge('et',dm?'#0d0d0e':up);edge('eb',dm?'#0d0d0e':dn);if(up!==tA){tA=up;meta.content=up;$('#set').style.backgroundColor=up;const l=$('#live');if(l)l.style.backgroundColor=up}if(dn!==tB){tB=dn;document.documentElement.style.setProperty('background',dn,'important');document.body.style.setProperty('background',dn,'important')}}
 addEventListener('scroll',read,{passive:true});addEventListener('resize',read);read();
 
-/* ---------- sound: plucked strings that build up with the story ---------- */
-let ac,out,next=0,step=0,on=false;const bufs={};
-const pluck=(f,t,g)=>{const sr=ac.sampleRate,k=Math.round(f);if(!bufs[k]){const n=Math.round(sr/f),L=sr*2.4|0,b=ac.createBuffer(1,L,sr),d=b.getChannelData(0);let p=0;for(let i=0;i<n;i++){p=.55*p+.45*(Math.random()*2-1);d[i]=p*1.7}for(let i=n;i<L;i++)d[i]=.4985*(d[i-n]+d[i-n+1>i?i-1:i-n+1]);bufs[k]=b}
- const s=ac.createBufferSource(),v=ac.createGain();s.buffer=bufs[k];v.gain.value=g;s.connect(v).connect(out);s.start(t)};
-const N=n=>110*2**(n/12),CH=[[0,7,12,15,19,15,12,7],[-4,3,8,12,15,12,8,3],[3,10,15,19,22,19,15,10],[-2,5,10,14,17,14,10,5]];
-function play(){if(!on)return;while(next<ac.currentTime+.25){const c=CH[(step>>3)%4],k=step%8,s=scene;
- {const one=s===0;if(!one||k===0||k===4)pluck(N(c[k]),next,one?.3:.26);
-  if(s>=1&&k===0)pluck(N(c[0]-12),next,.42);if(s>=2&&(k===2||k===6))pluck(N(c[2]+12),next,.13);if(s>=3&&k%2)pluck(N(c[4]+12),next+.01,.1)}
- next+=.27;step++}setTimeout(play,70)}
-const swish=()=>{if(!on)return;const n=ac.sampleRate*.5|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n)**2*.35;const s=ac.createBufferSource(),q=ac.createBiquadFilter();q.type='bandpass';q.Q.value=.7;q.frequency.setValueAtTime(900,ac.currentTime);q.frequency.linearRampToValueAtTime(3200,ac.currentTime+.4);s.buffer=b;s.connect(q).connect(ac.destination);s.start()};
-$('#snd').onclick=e=>{on=!on;if(!ac){ac=new(window.AudioContext||webkitAudioContext)();out=ac.createBiquadFilter();out.type='lowpass';out.frequency.value=3400;const m=ac.createGain();m.gain.value=.8;out.connect(m).connect(ac.destination)}
- on?ac.resume():ac.suspend();next=ac.currentTime+.05;e.currentTarget.textContent=on?'Sound on':'Sound off';e.currentTarget.setAttribute('aria-pressed',on);play()};
+/* ---------- sound: his track ---------- */
+let on=false,au=null,fd=0;const snd=$('#snd'),lab=()=>{snd.textContent=on?'Sound on':'Sound off';snd.setAttribute('aria-pressed',on)};
+const fade=(to,then)=>{clearInterval(fd);const a=au.volume,t=performance.now();fd=setInterval(()=>{const u=clamp((performance.now()-t)/450);au.volume=clamp(a+(to-a)*u);if(u>=1){clearInterval(fd);if(then)then()}},30)};
+const tune=()=>{if(!au)return;const go=on&&!document.hidden&&!dlg.open;if(go){if(au.paused){const q=au.play();if(q)q.catch(()=>{if(on&&!document.hidden&&!dlg.open){on=false;lab()}})}fade(1)}else if(!au.paused){if(document.hidden){clearInterval(fd);au.pause()}else fade(0,()=>au.pause())}};
+snd.onclick=()=>{on=!on;if(!au){au=new Audio('music.m4a');au.loop=true;au.volume=0}lab();tune()};
+document.addEventListener('visibilitychange',tune);addEventListener('pagehide',()=>{if(au)au.pause()});new MutationObserver(tune).observe(dlg,{attributes:true,attributeFilter:['open']});
 
 /* ---------- the album: a pop-up book in 3D ---------- */
 try{
@@ -417,7 +411,7 @@ function warm(now){if(wn>=WARM.length+1)return false;const done=()=>{wn=99;R.set
 let skip=0,barN=0;let hold=false;function frame(now){requestAnimationFrame(frame);if(hold)return;const rdt=Math.min(.1,(now-t0)/1000),dt=Math.min(.04,rdt);t0=now;if(document.hidden||innerHeight<50)return;if(window.gov&&gov.q!==gq)regrade();if(TCH&&wn<99)phStep(rdt);if(warm(now))return;if($('#work').getBoundingClientRect().top<-5){gl=null;const q=$('#contact').getBoundingClientRect().top;if(q<innerHeight){if(TCH){words_(-9);A=rawA()}clock+=dt;drawBye(clock,dt,q)}return}if(++barN%6===0)TCH?read():bars();clock+=dt;if(TCH&&wn>=99)phStep(rdt);glide(dt);if(window.live&&live.solid&&live.p<.7&&++skip>4&&printed!==null)return;
  if(TCH||Math.abs(target-cur)>1.7||calm)cur=target;else cur=mix(cur,target,1-Math.exp(-dt*6));draw(clock,dt)}
 let vo=[];const words_=u=>S.forEach((q,n)=>{if(!n)return;const c=u-n,o=n===6?ss(.27,.4,c):c<0||c>1?0:ss(0,.02,c)*(1-(n===5?ss(.5,.56,c):ss(.43,.5,c))),k=o.toFixed(2);if(vo[n]===k)return;vo[n]=k;if(n===6)document.documentElement.classList.toggle('inroom',o>.5);const e=q.firstElementChild;e.style.opacity=k;e.style.visibility=o>.01?'visible':'hidden'});function draw(t,dt){if(born===null)born=t;if(TCH)words_(cur);const sc=Math.min(6,Math.floor(cur)),f=cur-sc,i=Math.min(sc,5),room=sc===6,tn=!room&&i<5?flipT(flipU(i,f),!i):0,k=ss(0,1,tn),zm=sc===5?ss(.62,.97,f):0;px=mix(px,mx,.05);py=mix(py,my,.05);const m=calm?0:t;bk.visible=!room;wd.visible=room;if(!room)TAGS.forEach(q=>q[0].style.opacity=0);U.dust.visible=!room;if(room){drawWorld(f,t,dt);if(!hush)R.render(W,cam);P.forEach(p=>{p.on=false;p.e.forEach(e=>e.q=e.v=0)});return}lastF=0;hot=null;if(cam.fov!==30){cam.fov=30;cam.updateProjectionMatrix()}if(W.fog){W.fog.near=900;W.fog.far=1000}
- if(tn>.02&&!wasTurn){wasTurn=true;swish()}else if(tn<=.02)wasTurn=false;
+ if(tn>.02&&!wasTurn)wasTurn=true;else if(tn<=.02)wasTurn=false;
  leaves.forEach((l,n)=>{turn(l,n<i?1:n===i?tn:0);const act=n===i&&tn>0;l.f.position.y=l.b.position.y=act?.03:(n<i?.0:0)+(n===i?.012:n===i-1?.012:n<i?-.004*(i-n):-.004*(n-i));l.f.visible=l.b.visible=n>=i-1&&n<=i+1});
  const open=i?1:k;blockL.scale.y=clamp((i+(i?0:k*.6))/5,.05,1);blockL.position.y=-.365+.17*blockL.scale.y*2-.005;blockL.position.y=-.02-.17*blockL.scale.y;blockL.visible=open>.995;blockR.scale.y=clamp(1-i/7,.2,1);blockR.position.y=-.02-.17*blockR.scale.y;boardR.position.y=-.42;
  /* closed album floats and faces you, then lies down as it opens */
