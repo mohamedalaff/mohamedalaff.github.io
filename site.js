@@ -148,6 +148,10 @@ for(let k=0;k<6;k++){const hard=k===0,w=hard?PW+.18:PW,h=hard?PH+.36:PH,g=new T.
  const f=new T.Mesh(g,mt(hard?cover:RT[k],T.FrontSide)),b=new T.Mesh(g,mt(k<5?LT[k+1]:RT[5],T.BackSide));for(const m of[f,b]){m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;bk.add(m)}
  leaves.push({g,f,b,w,h,hard,t:-1})}
 function turn(l,t){if(Math.abs(l.t-t)<1e-4)return;l.t=t;const p=l.g.attributes.position;let x=0,y=0;const cu=l.hard?0:2.0*t*(1-t)*Math.cos(Math.PI*t);for(let i=0;i<=NS;i++){const u=i/NS,e=ss(0,1,clamp(t+cu*(u-.5))),a=Math.PI*e;if(i){x+=Math.cos(a)*l.w/NS;y+=Math.sin(a)*l.w/NS}p.setXYZ(i,x,y,-l.h/2);p.setXYZ(i+NS+1,x,y,l.h/2)}p.needsUpdate=true;l.g.computeVertexNormals()}
+/* the same sheet as an arc: it leaves the spine at a0 and arrives at a1 */
+function turnA(l,a0,a1){l.t=-9;const p=l.g.attributes.position;let x=0,y=0;for(let i=0;i<=NS;i++){if(i){const a=mix(a0,a1,(i-.5)/NS);x+=Math.cos(a)*l.w/NS;y+=Math.sin(a)*l.w/NS}const Y=Math.max(0,y);p.setXYZ(i,x,Y,-l.h/2);p.setXYZ(i+NS+1,x,Y,l.h/2)}p.needsUpdate=true;l.g.computeVertexNormals()}
+/* which arc of length L ends exactly at x,y */
+function arcTo(x,y,L){const c=Math.hypot(x,y),f=Math.atan2(y,x);if(c>=L*.9995)return[f,f];let a=0,b=3.1;for(let n=0;n<26;n++){const h=(a+b)/2;Math.sin(h)/h>c/L?a=h:b=h}return[f+a,f-a]}
 /* the hinge window on the cover shows the reel */
 const win=new T.Group();bk.add(win);const wf=add(win,rb(2.5,3.05,.05,.05,.01),M('#fbfaf6',.6),0,0,0),wm=new T.MeshBasicMaterial({color:'#b8431b'}),wp=add(win,new T.PlaneGeometry(2.28,2.72),wm,0,.08,.03);(tex.me=tex.me||[]).push(g=>{const t=new T.Texture(g),ar=2.28/2.72,ia=g.width/g.height;if(ia>ar){t.repeat.x=ar/ia;t.offset.x=(1-ar/ia)/2}else{t.repeat.y=ia/ar;t.offset.y=(1-ia/ar)*.6}t.minFilter=T.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;wm.map=t;wm.color.set('#fff');wm.needsUpdate=true});wp.castShadow=wp.receiveShadow=false;
 
@@ -252,11 +256,13 @@ function poke(){if(cool>0||!me||calm)return;cool=.9;fTap=true;const n=pokeN=(pok
 addEventListener('pointerdown',e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1;seen=true;still=0;if(!me||!me.g.visible||e.target.closest('a,button,dialog'))return;const dy=my-hy,z=cam.fov?1:1;if(Math.abs(mx-hx)*asp<.34*z&&dy>-.4&&dy<.5)poke()},{passive:true});
 addEventListener('pointermove',()=>{seen=true},{passive:true});
 $$('.hl a,#contact a,#contact button').forEach(b=>{b.addEventListener('pointerenter',()=>{react('joy',1.2)});});
-let fE=null,fH=null,fT=null,fO=0,fA=0,fP=0,fTap=false,fLook=null,fSide=0,fNext=6;const fTint=new T.Color;
+let fMv=-1e9,fD=null,fE=null,fH=null,fT=null,fO=0,fA=0,fP=0,fTap=false,fLook=null,fSide=0,fNext=6;const fTint=new T.Color;
 /* where he should look, -1 to 1 across the screen as seen from him; null: nobody is moving */
-function filmLook(dt,k=1){let L=null;if(seen&&still<3.2)L=clamp((mx-hx)*Math.min(asp,1.8)*.95*k,-1,1);if(L===null&&!calm){fNext-=dt;if(fNext<0){if(fSide){fSide=0;fNext=5+Math.random()*7}else{fSide=(Math.random()<.5?-1:1)*(.45+Math.random()*.4);fNext=1.1+Math.random()*1.3}}if(fSide)L=fSide}else{fSide=0;fNext=5}return L}
+function filmLook(dt,M=fE){let L=null;if(seen&&performance.now()-fMv<6000){const dx=(mx-M.head[0])*asp,dy=my-M.head[1];L={x:clamp(Math.atan2(dx,.62)/.92,-1,1),y:clamp(Math.atan2(dy,.95)/.62,-1,1)}}
+ if(!L&&!calm){fNext-=dt;if(fNext<0){if(fSide){fSide=0;fNext=5+Math.random()*7}else{fSide=(Math.random()<.5?-1:1)*(.45+Math.random()*.4);fUp=(Math.random()-.5)*.7;fNext=1.1+Math.random()*1.3}}if(fSide)L={x:fSide,y:fUp}}else{fSide=0;fNext=5}return L}
+let fUp=0;
 const hide3D=on=>{if(me.off===on)return;me.off=on;me.g.traverse(o=>o.layers.set(on?7:0))};
-function guyStart(){me=guyKit.guy();W.add(me.g);const kit=filmKit(T);fE=kit.man(filmMeta.eye);fH=kit.man(filmMeta.high);fT=kit.turner(filmFlip,TCH);W.add(fE.m,fH.m,fT.m);setTimeout(()=>{fH.load();fE.load()},1500);
+function guyStart(){me=guyKit.guy();W.add(me.g);const kit=filmKit(T);fE=kit.man(filmMeta.eye,TCH);fH=kit.man(filmMeta.high,TCH);fD=kit.faller(filmFall,TCH);W.add(fD.m);fT=kit.turner(filmFlip,TCH);W.add(fE.m,fH.m,fT.m);setTimeout(()=>{fH.load();fE.load()},1500);
  const sh=canvas(128,128,x=>{const g=x.createRadialGradient(64,64,4,64,64,62);g.addColorStop(0,'#000a');g.addColorStop(.5,'#0005');g.addColorStop(1,'#0000');x.fillStyle=g;x.fillRect(0,0,128,128)});shad=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:sh,transparent:true,depthWrite:false}));shad.rotation.x=-Math.PI/2;shad.renderOrder=2;W.add(shad);me.g.traverse(o=>{if(o.isMesh){o.material.transparent=true;o.renderOrder=o.isEdge?2.5:3}});wall=new T.Mesh(new T.PlaneGeometry(400,400),new T.MeshBasicMaterial({color:COL[0],transparent:true,depthTest:false,depthWrite:false}));wall.renderOrder=-4;W.add(wall);
  const dg=canvas(1024,1024,x=>{let g=x.createRadialGradient(512,512,0,512,512,512);g.addColorStop(0,'#ffa03c');g.addColorStop(.62,'#ff7a1f');g.addColorStop(.7,'#fb6a14');g.addColorStop(.705,'#ff7a1f55');g.addColorStop(1,'#ff7a1f00');x.fillStyle=g;x.fillRect(0,0,1024,1024)});sunD=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:dg,transparent:true,depthTest:false,depthWrite:false}));sunD.renderOrder=-3;W.add(sunD);
  const word=t=>{const c=canvas(2048,440,(x,w,h)=>{x.fillStyle='#fff6e6';x.font='800 330px Archivo,Arial';x.textBaseline='alphabetic';if('letterSpacing' in x)x.letterSpacing='-12px';c0=x.measureText(t).width;x.fillText(t,20,320)});c.repeat.x=(c0+40)/2048;c.wrapS=T.ClampToEdgeWrapping;const m=new T.Mesh(new T.PlaneGeometry((c0+40)/440,1),new T.MeshBasicMaterial({map:c,transparent:true,depthTest:false,depthWrite:false}));m.w=(c0+40)/440;m.renderOrder=-2;W.add(m);return m};let c0=0;nameL=word('Mohamed');nameR=word('Alaff')}
@@ -284,25 +290,37 @@ function shadow(x,y,z,s,h){h+=jy*1.4;shad.visible=s>.02;shad.position.set(x,y+.0
 /* ---- turning a page by hand: he goes to the edge, bends, lifts it, walks it over and comes back ---- */
 /* the turn of a page as one performance. Every filmed frame knows how far his hips travel, so his feet never slide */
 const TALL=PS*2.1,FPX=filmFlip.px*TALL,HIP=(545-505)*.819/1640*TALL,HIPE=(569-520)/1737*TALL;
-const PLAY=[0,1].map(hard=>{const Q=filmFlip.seq,E=[];let t=0,x=hard?EX:HX;const add=(n,sp)=>{const o=[];for(const[c,m,dx,dt,cutt]of Q[n]){t+=(E.length?dt:0)*sp;x+=dx*FPX;const e=[t,c,m,x,cutt];E.push(e);o.push(e)}return o};
- if(hard)add('rev',.8);else{add('walk',.62)}
- const re=add('reach',.8);/* the last steps take up any small difference, spread over the way there */const Xc=5.76,off=Xc-E[E.length-1][3],T1=E[E.length-1][0];for(const e of E)e[3]+=off*Math.min(1,e[0]/T1);x=Xc;
- const l0=t,li=add('lift',1.5),l1=t;add('push',.72);const p1=t,n0=E.length;add('rel',.8);const t1=t,o2=HX-x;/* and he ends exactly on his place */const A0=E.indexOf(li[li.length-1]);for(let n=A0;n<E.length;n++)E[n][3]+=o2*(E[n][0]-l1)/(t1-l1);
- return{E,l0:l0/t1,l1:l1/t1,p1:p1/t1,t1}});
+const PLAY=[0,1].map(hard=>{const Q=filmFlip.seq,E=[];let t=0,x=hard?EX:HX;const add=(n,sp)=>{const o=[];for(const[c,m,dx,dt,cutt,hx,hy]of Q[n]){t+=(E.length?dt:0)*sp;x+=dx*FPX;const e=[t,c,m,x,cutt,hx,hy];E.push(e);o.push(e)}return o},T_=o=>o[o.length-1];
+ add(hard?'rev':'walk',hard?.8:.6);const r=T_(add('reach',.85)),l=T_(add('lift',2.4)),p=T_(add(hard?'shove':'push',.8)),z=T_(add('rel',.85)),t1=z[0];
+ return{E,t1,hard,l0:r[0]/t1,l1:l[0]/t1,p1:p[0]/t1,r,l,p,z}});
 const playAt=(P_,u)=>{const E=P_.E,t=u*P_.t1;let a=0,b=E.length-1;while(b-a>1){const c=a+b>>1;E[c][0]<=t?a=c:b=c}const k=clamp((t-E[a][0])/Math.max(1e-4,E[b][0]-E[a][0]));return[E[a],E[b],k]};
-/* the page: its edge comes up with his hands, then it goes over by his push */
-const flipT=(u,hard)=>{const P_=PLAY[hard?1:0];if(u<=P_.l0)return 0;if(u<P_.l1)return .205*ss(.12,1.25,(u-P_.l0)/(P_.l1-P_.l0))/ss(.12,1.25,1);/* first it rises on his hands while he walks, then his last push sends it over */const a=P_.l1,b=mix(P_.l1,P_.p1,.92),c=.972,ya=.205,yb=.45,sa=.35*.205/(P_.l1-P_.l0),sb=1.5*(yb-ya)/(b-a),H=(x0,x1,y0,y1,m0,m1)=>{const h=x1-x0,v=clamp((u-x0)/h),v2=v*v,v3=v2*v;return(2*v3-3*v2+1)*y0+(v3-2*v2+v)*h*m0+(3*v2-2*v3)*y1+(v3-v2)*h*m1};return u<b?H(a,b,ya,yb,sa,sb):Math.min(1,H(b,c,yb,1,sb,.25))};
+const LAND=.968,over=(v,h)=>h*v+(1-h)*v*v*(3-2*v);
+/* how far the turn is, for light, colours and camera */
+const flipT=(u,hard)=>{const P_=PLAY[hard?1:0];if(u<=P_.l0)return 0;if(u<P_.l1)return .11*ss(0,1,(u-P_.l0)/(P_.l1-P_.l0));if(u<P_.p1)return mix(.11,.22,(u-P_.l1)/(P_.p1-P_.l1));return mix(.22,1,over(clamp((u-P_.p1)/(LAND-P_.p1)),.35))};
 /* scroll inside a page -> how far along the turn he is */
 const flipU=(i,f)=>i?clamp((f-.44)/.55):clamp((f-.46)/.53);
 const ground=x=>mix(0,GF,ss(5.08,5.36,x)),footing=x=>mix(0,GF,ss(4.8,5.6,x));
-function flip(i,A,B,u,m){const P_=PLAY[i?0:1],[a,b,k]=playAt(P_,u),K=b[4]?ss(.1,.9,k):ss(.34,.66,k),x=mix(a[3],b[3],k),gy=footing(x);fT.cell(a[1],a[2],b[1],b[2],K);fT.at=[x,gy];place(x,gy,EZ,PS);turnTo(0);act({stand:1},[0,0,0,0]);shadow(x,ground(x),EZ+.05,PS*.86,0)}
+const hP=new T.Vector3,hG={x:0,y:0};
+/* the point he holds: seen from the camera his hand and the edge of the page must be one and the same */
+const grip=(x,hx,hy,z)=>{fT.point(x,footing(x),EZ,TALL,cam,-hx,hy,hP);const C=cam.position,k=(z-C.z)/(hP.z-C.z);hG.x=C.x+(hP.x-C.x)*k;hG.y=C.y+(hP.y-C.y)*k;return hG};
+const flatZ=(x,hx,hy)=>{fT.point(x,footing(x),EZ,TALL,cam,-hx,hy,hP);const C=cam.position,k=(C.y-.05)/Math.max(.1,C.y-hP.y);return Math.min(EZ,C.z+(hP.z-C.z)*k)};
+/* where he must stand so that his hands are on the edge of a sheet of length L */
+const stand=(hx,hy,z,L)=>{let x=5.8;for(let n=0;n<7;n++){const g=grip(x,hx,hy,z===null?flatZ(x,hx,hy):z),y=clamp(g.y,.02,L*.8);x+=Math.sqrt(L*L-y*y)*.997-g.x}return x};
+function flip(i,A,B,u,m){const P_=PLAY[i?0:1],[a,b,k]=playAt(P_,u),K=b[4]?ss(.15,.85,k):ss(.34,.66,k),tr=mix(a[3],b[3],k),hx=mix(a[5],b[5],K),hy=mix(a[6],b[6],K),l=leaves[i],L=l.w,hz=EZ-.1,{r,l:lf,p,z,l0,l1,p1}=P_;let x;
+ const xc=stand(r[5],r[6],null,L);
+ if(u<=l0)x=tr+(xc-r[3])*(u/l0);
+ else if(u<=l1){const q_=ss(0,1,(u-l0)/(l1-l0)),z_=mix(flatZ(xc,r[5],r[6]),hz,q_);x=stand(hx,hy,z_,L);const g=grip(x,hx,hy,z_);hG.y=Math.max(.02,g.y)}
+ else{const xl=stand(lf[5],lf[6],hz,L),dr=HX-(xl+z[3]-lf[3]),X=(tr_,u_)=>xl+tr_-lf[3]+dr*(u_-l1)/(1-l1);x=X(tr,u);if(u<=p1)grip(x,hx,hy,hz);else grip(X(p[3],p1),p[5],p[6],hz)}
+ if(u>l0){let[a0,a1]=arcTo(hG.x,Math.max(.02,hG.y),L);if(P_.hard)a0=a1=Math.atan2(Math.max(.02,hG.y),hG.x);
+  if(u>p1){const v=clamp((u-p1)/(LAND-p1)),e=over(v,.35);if(P_.hard)a0=a1=mix(a0,Math.PI,e);else{a0=mix(a0,Math.PI,ss(0,.66,v));a1=mix(a1,Math.PI,e)}}turnA(l,a0,a1)}
+ const gy=footing(x);fT.cell(a[1],a[2],b[1],b[2],K);fT.at=[x,gy];place(x,gy,EZ,PS);turnTo(0);act({stand:1},[0,0,0,0]);shadow(x,ground(x),EZ+.05,PS*.86,0)}
 let landed=0,atI=-1;
 const camPitch=(x,y,z)=>Math.atan2(cam.position.y-y-TALL*.6,Math.hypot(cam.position.x-x,cam.position.z-z));
 function pageGuy(i,f,m,dt,zm,k){if(!me)return;gazeStep(dt);hide3D(true);me.g.visible=true;const A=[i?HX:EX,i?.02:GF,EZ],u=i<5?flipU(i,f):0;light0(i);joy=Math.max(0,joy-dt);fTap=false;turnTo(0);act({stand:1},[0,0,0,0]);const [r_,g_,b_]=TI[i];fTint.setRGB(r_,g_,b_);
- let x=A[0],y=A[1],e=0,L=filmLook(dt),on=0;const see=i?0:ss(.16,.24,f)*(1-ss(.41,.45,f));cam.updateMatrixWorld();
- if(u>0&&u<1){flip(i,0,0,u,m);[x,y]=fT.at;on=1;L=0}
- else if(u>=1){x=HX;y=.02;L=0}
- if(see>.4)L=-.9;if(!i&&f>.41)L=0;
+ fD.m.visible=false;let x=A[0],y=A[1],e=0,L=filmLook(dt,i||fP>.5?fH:fE),on=0;const see=i?0:ss(.16,.24,f)*(1-ss(.41,.45,f));cam.updateMatrixWorld();
+ if(u>0&&u<1){flip(i,0,0,u,m);[x,y]=fT.at;on=1;L=null}
+ else if(u>=1){x=HX;y=.02;L=null}
+ if(see>.4)L={x:-.9,y:0};if(!i&&f>.41)L=null;
  /* pictures and frames hand over to each other in a blink */
  fO=calm?on:clamp(fO+(on?1:-1)*dt/.10);
  if(!on&&u<=0)fT.hold=[A[0],A[1]];
@@ -310,33 +328,37 @@ function pageGuy(i,f,m,dt,zm,k){if(!me)return;gazeStep(dt);hide3D(true);me.g.vis
    /* the whirlpool takes him: arms out, spinning, smaller and smaller */
    const e_=clamp((w-.14)/.86),t=ss(0,1,e_),a=e_*e_*9,rr=(1-t)*1.15*ss(0,.4,e_),sc=mix(1,.05,Math.pow(e_,1.5)),h=TALL*.5;
    const cx_=mix(x,qA.x,t)+Math.sin(a)*rr*.9,cy_=mix(y+h,qA.y,t)+Math.sin(e_*Math.PI)*1.3+(1-Math.cos(a))*rr*.4,cz_=mix(EZ,qA.z+.25,t)+Math.sin(e_*Math.PI)*.9;
-   if(!fE.ina){fE.reset();fE.air(true);fE.ina=true}fE.step(dt,null,calm,m);fE.m.visible=fE.ready&&e_<.985;fE.put(cx_,cy_-h*sc,cz_,TALL*sc,cam,fTint,fA,1,1,-a*.8,1);
-   fH.m.visible=fH.ready&&fA<1;fH.step(dt,0,calm,m);fH.put(x-HIP,y,EZ,TALL,cam,fTint);fT.m.visible=false;place(cx_,cy_-h*sc,cz_,PS*sc);me.g.visible=e_<.97;shadow(x,0,EZ,PS*1.1*(1-e_),e_*2);return}}
+   fE.m.visible=false;fD.m.visible=fD.ready&&e_<.985;fD.put(cx_,cy_,cz_,TALL*sc,cam,calm?0:m,-a*.8,fTint,fA);
+   fH.m.visible=fH.ready&&fA<1;fH.step(dt,null,calm,m);fH.put(x-HIP,y,EZ,TALL,cam,fTint);fT.m.visible=false;place(cx_,cy_-h*sc,cz_,PS*sc);me.g.visible=e_<.97;shadow(x,0,EZ,PS*1.1*(1-e_),e_*2);return}}
  if(fE.ina||fE.isAir){fE.ina=false;fE.reset()}
  /* close to him the camera is level, over the book it looks down: one picture for each, same pose, same place */
  const w_=i||camPitch(x,y,EZ)>(fP>.5?.25:.29)?1:0;fP=calm||dt>.2?w_:clamp(fP+(w_?1:-1)*dt/.11);if(i)fP=1;const pt=ss(0,1,fP);
- fE.m.visible=fE.ready&&pt<1;if(fE.m.visible){fE.step(dt,L,calm||f>.02,m);fE.put(x-HIPE,y,EZ,TALL,cam,fTint)}
- fH.m.visible=fH.ready&&pt>0&&(fO<1||!fT.ready);if(fH.m.visible||!i){fH.step(dt,on?0:L,calm,m);const p_=on||fO>0&&u<=0?(on?(u<.5?[i?HX:EX,i?.02:GF]:[HX,.02]):[x,y]):[x,y];fH.put(p_[0]-HIP,p_[1],EZ,TALL,cam,fTint,pt)}
+ fE.m.visible=fE.ready&&pt<1;if(fE.m.visible){fE.step(dt,L,calm,m);fE.put(x-HIPE,y,EZ,TALL,cam,fTint)}
+ fH.m.visible=fH.ready&&pt>0&&(fO<1||!fT.ready);if(fH.m.visible||!i){fH.step(dt,on?null:L,calm,m);const p_=on||fO>0&&u<=0?(on?(u<.5?[i?HX:EX,i?.02:GF]:[HX,.02]):[x,y]):[x,y];fH.put(p_[0]-HIP,p_[1],EZ,TALL,cam,fTint,pt)}
  fT.m.visible=fT.ready&&fO>0;if(fT.m.visible)fT.put(x,y,EZ,TALL,cam,fTint,fO);
  if(!on){place(x,y,EZ,PS);shadow(x,y-.02,EZ+.05,PS*.86,0)}me.g.updateMatrixWorld(true)}
 /* the room: drops in, finds his balance, looks left and right (where am I?), then follows you */
 let rs=-1,ry=0,rl=false;
-function roomGuy(f,m,dt,spin){if(!me)return;gazeStep(dt);light0(6);const S=1.4,top=.6;if(f<.14){if(rs>=0){fE.reset();rl=false}rs=-1}else if(rs<0)rs=0;if(rs>=0)rs+=dt;const t=calm?9:rs,FALL=.62;
- hide3D(true);fH.m.visible=fT.m.visible=false;if(fE.ina){fE.ina=false;fE.reset()}me.g.visible=true;turnTo(0);act({stand:1},[0,0,0,0]);
- let y=top,rot=0,sx=1,sy=1,h=0;
- if(t<FALL){fE.air(true);const e=t<0?0:t/FALL;h=9.5*(1-e*e);y=top+h;rot=calm?0:.16*(1-e)*Math.cos(e*2);const v=t<0?0:e;sy=1+.07*v;sx=1-.03*v}
- else{if(!rl){rl=true;fTap=false;if(!calm&&t<FALL+.4)fE.play('land',true);else fE.air(false)}const q=t-FALL,k=calm||q>1?0:Math.exp(-q*9)*Math.cos(q*17);sy=1-.055*k*ss(0,.04,q)+.07*Math.max(0,1-q/.04);sx=1+.03*k*ss(0,.04,q);
-  if(fTap){fTap=false;if(!fE.clip||fE.clip==='idle')fE.play('wave')}if(!hiRoom&&q>8.6&&!fE.clip&&!calm){hiRoom=true;fE.play('wave')}}
- place(0,y,0,S);me.g.updateMatrixWorld(true);ry=damp(ry,clamp(spin,-1,1),4);let L=filmLook(dt);if(Math.abs(ry)>.25)L=clamp((L||0)*.4+ry*1.1,-1,1);
- fE.m.visible=fE.ready;fE.step(dt,L,calm,m);roomPut=[y,sx,sy,rot];shadow(.03,top,.03,S*.95,h*.25)}
+function roomGuy(f,m,dt,spin){if(!me)return;gazeStep(dt);light0(6);const S=1.4,top=.6,tall=3.25,FALL=.95,here=f>=.2;
+ hide3D(true);fH.m.visible=fT.m.visible=false;fE.ina=false;me.g.visible=here;turnTo(0);act({stand:1},[0,0,0,0]);
+ if(!here){rs=-1;rl=false}else if(rs<0){fE.reset();rs=f>.6?9:0;rl=f>.6}else rs+=dt;
+ rA=clamp(rA+(here?1:-1)*dt/.12);const t=calm?9:rs,q=t-FALL;roomPut=null;fD.m.visible=false;ry=damp(ry,clamp(spin,-1,1),4);
+ let L=filmLook(dt,fE);if(Math.abs(ry)>.25)L={x:clamp((L?L.x*.4:0)+ry*1.1,-1,1),y:L?L.y*.6:0};
+ if(here&&q<0){/* coming down: arms, legs, wind */const e=t/FALL,h=9*(1-e*e);fE.air(true);fE.m.visible=false;fD.m.visible=fD.ready;roomFall=[.35*Math.sin(e*3.1)*(1-e),top+h+tall*.47,t+.3,.16*Math.sin(e*5)*(1-e),1+.05*e];shadow(.03,top,.03,S*.95,h*.25)}
+ else{roomFall=null;if(here&&!rl){rl=true;fTap=false;if(!calm)fE.play('land',true,1.5);else fE.air(false)}if(calm)fE.air(false);
+  const k=calm||q>1||q<0?0:Math.exp(-q*8)*Math.cos(q*16),sy=1-.07*k*ss(0,.03,q),sx=1+.045*k*ss(0,.03,q);
+  if(fTap){fTap=false;if(!fE.clip||fE.clip==='idle')fE.play('wave',false,1.15)}
+  fE.m.visible=fE.ready&&rA>0;fE.step(dt,L,calm,m);roomPut=[top,sx,sy,0];shadow(.03,top,.03,S*.95,0)}
+ place(0,top,0,S);me.g.updateMatrixWorld(true)}
+let rA=0,roomFall=null;
 let roomPut=null,hiRoom=false;
 /* the goodbye: he lands beside "get in touch" and stays with you */
 let cs=-1,byeOn=false;const CB=new T.Color(getComputedStyle(document.documentElement).getPropertyValue('--red').trim()||'#c0392b');
 function drawBye(t,dt,topPx){const m=calm?0:t,H=cv.clientHeight;bk.visible=wd.visible=U.dust.visible=false;if(sunD)sunD.visible=nameL.visible=nameR.visible=wall.visible=false;if(W.fog){W.fog.near=900;W.fog.far=1000}W.background.copy(CB);gazeStep(dt);joy=Math.max(0,joy-dt);guyKit.light.tint.value.setRGB(1.03,.97,.94);
  if(topPx>H*.55){cs=-1}else if(cs<0)cs=0;if(cs>=0)cs+=dt;const q=calm?9:cs,F=.62;me.g.visible=q>0;const V=wide?3.05:4.9,d=V/2/Math.tan(Math.PI/12);if(cam.fov!==30){cam.fov=30;cam.updateProjectionMatrix()}cam.up.set(0,1,0);cam.position.set(0,wide?1.4:1.2,d);tv.set(0,wide?1.24:1.0,0);cam.lookAt(tv);
  const w=cv.width,h=cv.height;let oy=-topPx/H*h;if(!wide){cam.clearViewOffset();cam.updateMatrixWorld();tv.set(0,-.06,.25).project(cam);oy=((1-tv.y)/2*H-($('#contact h2').getBoundingClientRect().top-10))/H*h}cam.setViewOffset(w,h,wide?-w*.28:0,oy,w,h);
- hide3D(true);fH.m.visible=fT.m.visible=false;if(fE.ina){fE.ina=false;fE.reset()}me.g.visible=true;place(0,0,0,1);turnTo(0);act({stand:1},[0,0,0,0]);me.g.updateMatrixWorld(true);
- if(cs<0){if(byeOn){fE.reset();byeOn=false}}else if(!byeOn&&cs>.45){byeOn=true;fTap=false;if(!calm)fE.play('wave')}if(fTap){fTap=false;if(!fE.clip||fE.clip==='idle')fE.play('wave')}
+ hide3D(true);fH.m.visible=fT.m.visible=fD.m.visible=false;if(fE.ina||fE.isAir){fE.ina=false;fE.reset()}me.g.visible=true;place(0,0,0,1);turnTo(0);act({stand:1},[0,0,0,0]);me.g.updateMatrixWorld(true);
+ if(cs<0){if(byeOn){fE.reset();byeOn=false}}else if(!byeOn&&cs>.45){byeOn=true;fTap=false;if(!calm)fE.play('wave',false,1.15)}if(fTap){fTap=false;if(!fE.clip||fE.clip==='idle')fE.play('wave',false,1.15)}
  fE.m.visible=fE.ready;fE.step(dt,filmLook(dt),calm,t);cam.updateMatrixWorld();fE.put(0,0,0,2.06,cam,fTint.setRGB(1,1,1));shadow(.02,0,.02,.86,0);
  if(!hush)R.render(W,cam)}
 const TI=[[1,1,1],[.95,1.0,1.0],[.93,.95,1.03],[1.03,.96,.92],[1,1.01,1.03],[1.02,.98,.97],[1.05,.95,.87]];function light0(i){if(i&&sunD)sunD.visible=nameL.visible=nameR.visible=wall.visible=false;guyKit.light.tint.value.setRGB(...TI[i])}
@@ -379,12 +401,12 @@ function drawWorld(f,t,dt){const m=calm?0:t,sf=clamp((f-lastF)/Math.max(dt,.001)
  const e=1-Math.pow(1-clamp(f/.34),3),x=TCH?0:ss(.86,1,f);const pw=wide?[0,3.7,9.5]:[0,3.8,10],lk=wide?3.45:3.3;
  cam.position.set(mix(0,pw[0]+px*.5,e),mix(27,pw[1]-py*.25,e)+x*4,mix(.05,pw[2],Math.pow(e,1.6))+x*1);tv.set(0,mix(0,lk,Math.pow(e,2)),mix(0,-1,e));cam.up.set(0,e<.5?mix(0,1,e*2):1,e<.5?mix(-1,0,e*2):0).normalize();cam.lookAt(tv);cam.up.set(0,1,0);
  const h0=cam.fov,fv=wide?clamp(53*1.55/asp,48,64):70;cam.fov=fv;cam.updateProjectionMatrix();cam.clearViewOffset();if(!wide)cam.setViewOffset(cv.width,cv.height,0,cv.height*.085*e,cv.width,cv.height);
- cam.updateMatrixWorld();if(roomPut)fE.put(0,roomPut[0],0,3.25,cam,fTint.setRGB(1.05,.965,.90),1,roomPut[1],roomPut[2],roomPut[3]);for(const[el,y]of TAGS){const q=tv.set(Math.sin(wide?-.62:-.3)*WR,y,-Math.cos(wide?-.62:-.3)*WR).project(cam),o=ss(.3,.42,f)*(1-ss(.84,.94,f));el.style.opacity=o;el.style.transform=`translate(${Math.max(14,Math.min((q.x+1)/2*innerWidth,el===TAGS[1][0]?tagX(el):9e9))}px,${(1-q.y)/2*cv.clientHeight-(wide||el!==TAGS[1][0]?0:16)}px) translateY(-50%) scale(${.8+.2*o}) rotate(-3deg)`}
+ cam.updateMatrixWorld();fTint.setRGB(1.05,.965,.90);if(roomPut)fE.put(0,roomPut[0],0,3.25,cam,fTint,rA,roomPut[1],roomPut[2],roomPut[3]);if(roomFall)fD.put(roomFall[0],roomFall[1],0,3.25,cam,roomFall[2],roomFall[3],fTint,1,1/roomFall[4],roomFall[4]);for(const[el,y]of TAGS){const q=tv.set(Math.sin(wide?-.62:-.3)*WR,y,-Math.cos(wide?-.62:-.3)*WR).project(cam),o=ss(.3,.42,f)*(1-ss(.84,.94,f));el.style.opacity=o;el.style.transform=`translate(${Math.max(14,Math.min((q.x+1)/2*innerWidth,el===TAGS[1][0]?tagX(el):9e9))}px,${(1-q.y)/2*cv.clientHeight-(wide||el!==TAGS[1][0]?0:16)}px) translateY(-50%) scale(${.8+.2*o}) rotate(-3deg)`}
  const fog=Math.max(1-ss(0,TCH?.035:.09,f),x);W.fog=W.fog||new T.Fog(COL[6],1,2);W.fog.color.set(COL[6]);W.fog.near=mix(60,.1,fog);W.fog.far=mix(90,.6,Math.pow(fog,.5));W.background.set(COL[6]);
  hemi.intensity=.62;sun.intensity=.62;fill.intensity=.3;rim.intensity=.5}
 
 /* ---- camera ---- */
-addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1},{passive:true});
+addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1;fMv=performance.now()},{passive:true});
 let gq=1;const pr=(w,h)=>Math.min(devicePixelRatio||1,TCH?1.5:w<800?1.6:2,Math.sqrt(6e6/(w*h||1)))*gq;function regrade(){gq=(window.gov||{q:1}).q;const w=cv.clientWidth,h=cv.clientHeight,m=TCH?1024:gq>.95?(innerWidth<800?2048:4096):gq>.7?2048:1024;R.setPixelRatio(pr(w,h));R.setSize(w,h,false);if(sun.shadow.mapSize.x!==m){sun.shadow.mapSize.set(m,m);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}}
 let sw=0,sh=0;function size(){const w=cv.clientWidth,h=cv.clientHeight;if(w===sw&&h===sh&&printed!==null)return;sw=w;sh=h;R.setPixelRatio(pr(w,h));R.setSize(w,h,false);asp=w/h;cam.aspect=asp;wide=asp>1.15&&(w>=900||asp>1.5);document.documentElement.classList.toggle('book',wide);cam.updateProjectionMatrix();printAll(wide);fitAll()}
 /* where the camera sits for each spread: target x,y,z, distance, pitch, yaw */
@@ -416,7 +438,7 @@ let skip=0,barN=0;let hold=false;function frame(now){requestAnimationFrame(frame
  if(TCH||Math.abs(target-cur)>1.7||calm)cur=target;else cur=mix(cur,target,1-Math.exp(-dt*6));draw(clock,dt)}
 let vo=[];const words_=u=>S.forEach((q,n)=>{if(!n)return;const c=u-n,o=n===6?ss(.27,.4,c):c<0||c>1?0:ss(0,.02,c)*(1-(n===5?ss(.5,.56,c):ss(.43,.5,c))),k=o.toFixed(2);if(vo[n]===k)return;vo[n]=k;if(n===6)document.documentElement.classList.toggle('inroom',o>.5);const e=q.firstElementChild;e.style.opacity=k;e.style.visibility=o>.01?'visible':'hidden'});function draw(t,dt){if(born===null)born=t;if(TCH)words_(cur);const sc=Math.min(6,Math.floor(cur)),f=cur-sc,i=Math.min(sc,5),room=sc===6,tn=!room&&i<5?flipT(flipU(i,f),!i):0,k=ss(0,1,tn),zm=sc===5?ss(.62,.97,f):0;px=mix(px,mx,.05);py=mix(py,my,.05);const m=calm?0:t;bk.visible=!room;wd.visible=room;if(!room)TAGS.forEach(q=>q[0].style.opacity=0);U.dust.visible=!room;if(room){drawWorld(f,t,dt);if(!hush)R.render(W,cam);P.forEach(p=>{p.on=false;p.e.forEach(e=>e.q=e.v=0)});return}lastF=0;hot=null;if(cam.fov!==30){cam.fov=30;cam.updateProjectionMatrix()}if(W.fog){W.fog.near=900;W.fog.far=1000}
  if(tn>.02&&!wasTurn)wasTurn=true;else if(tn<=.02)wasTurn=false;
- leaves.forEach((l,n)=>{turn(l,n<i?1:n===i?tn:0);const act=n===i&&tn>0;l.f.position.y=l.b.position.y=act?.03:(n<i?.0:0)+(n===i?.012:n===i-1?.012:n<i?-.004*(i-n):-.004*(n-i));l.f.visible=l.b.visible=n>=i-1&&n<=i+1});
+ leaves.forEach((l,n)=>{if(!(n===i&&tn>0&&tn<1&&fT))turn(l,n<i?1:n===i?tn:0);const act=n===i&&tn>0;l.f.position.y=l.b.position.y=act?.03:(n<i?.0:0)+(n===i?.012:n===i-1?.012:n<i?-.004*(i-n):-.004*(n-i));l.f.visible=l.b.visible=n>=i-1&&n<=i+1});
  const open=i?1:k;blockL.scale.y=clamp((i+(i?0:k*.6))/5,.05,1);blockL.position.y=-.365+.17*blockL.scale.y*2-.005;blockL.position.y=-.02-.17*blockL.scale.y;blockL.visible=open>.995;blockR.scale.y=clamp(1-i/7,.2,1);blockR.position.y=-.02-.17*blockR.scale.y;boardR.position.y=-.42;
  /* closed album floats and faces you, then lies down as it opens */
  const intro=calm?1:1-Math.pow(1-clamp((t-born)/1.5),4),fl=1-ss(0,.75,i?1:f/.75);
