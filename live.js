@@ -115,7 +115,9 @@ function step(dt,p){t+=dt;still+=dt;const k=s=>calm?1:1-Math.exp(-dt*s);if(windo
  {const [x0,xs,nx]=MC.hx,[y0,ys]=MC.hy;let o=0;for(const n of TH){const X=x0+(n%nx)*xs,Y=y0+Math.floor(n/nx)*ys;VH[o++]=(X-352)/384;VH[o++]=(Y-150)/576;VH[o++]=X+QH[n*2];VH[o++]=Y+QH[n*2+1]}}
  /* between which two drawn poses he is, and how far */
  const nz=clamp(yw*(yw>0?96:106.8),PO.n[0],PO.n[PO.n.length-1]);let pi=0;while(pi<PO.n.length-2&&PO.n[pi+1]<nz)pi++;const pf=clamp((nz-PO.n[pi])/(PO.n[pi+1]-PO.n[pi])),pa=PO.p[pi],pb=PO.p[pi+1],lerp=(e,q)=>mix(pa[e][q],pb[e][q],pf),low=clamp(gy)*.17;live.cell=pi+pf;live.look=[gx,gy,yw,pt];
- const eyeU=e=>{const w=lerp(e,1),r=lerp(e,2);return[lerp(e,0)+gx*(w-r)*.94,278.8+gy*(gy>0?6.2:4.8),r,Math.min(1,lerp(e,3))]};
+ /* both eyes turn by the same angle: the narrower one decides how far, so they never cross */
+ const rho=Math.min(.45,...[0,1].map(e=>1-lerp(e,2)/lerp(e,1)))*.94;
+ const eyeU=e=>{const w=lerp(e,1),r=lerp(e,2);return[lerp(e,0)+(gx*rho+(e?.05:-.05))*w,278.8+gy*(gy>0?6.2:4.8),r,Math.min(1,lerp(e,3))]};
  const mid=QB[(5*MC.bx[2]+9)*2],M=[1,0,0,1,mid,QB[(5*MC.bx[2]+9)*2+1]];
  const im=inv(...M),off=()=>{for(let i=0;i<3;i++)g.disableVertexAttribArray(i)};let u=A.u;
  g.viewport(0,0,cv.width,cv.height);g.disable(g.DEPTH_TEST);g.disable(g.BLEND);g.disable(g.CULL_FACE);g.useProgram(A.p);off();g.bindBuffer(g.ARRAY_BUFFER,quad);let l=A.a('a');g.enableVertexAttribArray(l);g.vertexAttribPointer(l,2,g.FLOAT,false,0,0);
