@@ -53,9 +53,9 @@ window.filmKit=function(T,M){
     const show=cur&&cur.on&&!cur.end;if(show){U.V.value=cur.t;air=false}
     const r=show?(cur.cut?1e3:1/.16):1/.22;vk=cl(vk+(show?1:-1)*dt*r);if(cur&&cur.end&&vk<=0){cur.end=false;cur.e.pause();cur=null;wait=.25+Math.random()*.5}
     /* the head follows at once and settles softly, like a real neck */
-    /* after landing his neck is his own again as soon as he stands */const busy=air||cur&&cur.n==='land'&&vk>.3&&!(cur.end||cur.e.currentTime>4.12),L=look&&!calm&&!busy?look:null,tx=L?cl(L.x,-1,1):0,ty=L?row(cl(L.y,-1,1)):0;
+    /* after landing his neck is his own again as soon as he stands */const busy=air||cur&&cur.n==='land'&&vk>.3&&!(cur.end||cur.e.currentTime>4.12),L=look&&!calm&&!busy?look:null,on=L&&hk>.97,tx=on?cl(L.x,-1,1):0,ty=on?row(cl(L.y,-1,1)):0;/* first the same face straight ahead, only then it turns: never two faces at once */
     for(let n=0;n<2;n++){const h=dt/2,w=L?11:4.5;vx+=((tx-gx)*w*w-vx*2*w)*h;vy+=((ty-gy)*w*w-vy*2*w)*h;gx+=vx*h;gy+=vy*h}
-    gx=cl(gx,-1,1);gy=cl(gy,-1,1);const home=!L&&Math.hypot(gx,gy)<.03;hk=Z.over?1:cl(hk+(busy?-1:home?-1:1)*dt/.16);if(Z.over)U.uOv.value=.585+.06*ss(.4,1,gy);
+    gx=cl(gx,-1,1);gy=cl(gy,-1,1);const home=!L&&Math.hypot(gx,gy)<.03;hk=Z.over?1:cl(hk+(busy?-1:home?-1:1)*dt/.11);if(Z.over)U.uOv.value=.585+.06*ss(.4,1,gy);
     /* nobody moves: he shifts his weight, blinks, breathes */
     if(!cur&&!air&&!calm&&N.clips.idle&&!look){wait-=dt;if(wait<0&&home)o.play('idle')}
     const NX=Z.nx-1,NY=Z.ny-1,X=(gx+1)/2*NX,Y=NY?(gy+1)/2*NY:0;
