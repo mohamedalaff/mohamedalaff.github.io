@@ -258,7 +258,7 @@ addEventListener('pointermove',()=>{seen=true},{passive:true});
 $$('.hl a,#contact a,#contact button').forEach(b=>{b.addEventListener('pointerenter',()=>{react('joy',1.2)});});
 let fMv=-1e9,fD=null,fE=null,fH=null,fT=null,fO=0,fA=0,fP=0,fTap=false,fLook=null,fSide=0,fNext=6;const fTint=new T.Color;
 /* where he should look, -1 to 1 across the screen as seen from him; null: nobody is moving */
-function filmLook(dt,M=fE){let L=null;if(seen&&performance.now()-fMv<6000){const dx=(mx-M.head[0])*asp,dy=my-M.head[1];L={x:clamp(Math.atan2(dx,.62)/.92,-1,1),y:clamp(Math.atan2(dy,Math.hypot(dx,.95))/(dy>0?.86:.45),-1,1)}}
+function filmLook(dt,M=fE){let L=null;if(seen&&performance.now()-fMv<6000){const dx=(mx-M.head[0])*asp,dy=my-M.head[1];/* one straight line from his eyes to the pointer: its angle is kept, only its length is softened */const r=Math.hypot(dx,dy)||1e-6,m=Math.min(1,Math.atan(r/.5)/1.02);L={x:clamp(dx/r*m*1.12,-1,1),y:clamp(dy/r*m*(dy>0?.92:1.12),-1,1)}}
  if(!L&&!calm){fNext-=dt;if(fNext<0){if(fSide){fSide=0;fNext=5+Math.random()*7}else{fSide=(Math.random()<.5?-1:1)*(.45+Math.random()*.4);fUp=(Math.random()-.5)*.7;fNext=1.1+Math.random()*1.3}}if(fSide)L={x:fSide,y:fUp}}else{fSide=0;fNext=5}return L}
 let fUp=0;
 const hide3D=on=>{if(me.off===on)return;me.off=on;me.g.traverse(o=>o.layers.set(on?7:0))};
