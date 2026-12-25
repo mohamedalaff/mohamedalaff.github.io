@@ -18,7 +18,29 @@ a{color:inherit}button{font:inherit;color:inherit}
 body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#0000 60%,#00000024 100%)}
 .g{padding-inline:max(5vw,18px)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+</style><style>
+.wt #live .hl>*:not(.h-go),.wt #live .h-go>*,.wt header>a,.wt header nav>*,.wt #live #scr p{opacity:0}
+.wt header,.wt #live .hl{pointer-events:none}
+@keyframes in-up{from{opacity:0;transform:translate3d(0,30px,0)}to{opacity:1;transform:none}}
+@keyframes in-side{from{opacity:0;transform:translate3d(-26px,0,0)}to{opacity:1;transform:none}}
+@keyframes in-pop{0%{opacity:0;transform:translate3d(0,16px,0) scale(.9)}62%{opacity:1;transform:translate3d(0,0,0) scale(1.025)}100%{opacity:1;transform:none}}
+@keyframes in-down{from{opacity:0;transform:translate3d(0,-18px,0)}to{opacity:1;transform:none}}
+@keyframes in-on{from{opacity:0}to{opacity:1}}
+.go #live .hl>*,.go #live .h-go>*,.go header>a,.go header nav>*,.go #live #scr p{animation:in-up .85s cubic-bezier(.16,.84,.3,1) both}
+.go #live .hl>.h-go{animation:none}
+.go #live .hl>.h-tag{animation-name:in-pop;animation-duration:.6s}
+.go #live .hl>.h-hi{animation-name:in-side;animation-delay:.14s}
+.go #live .hl>.h-say{animation-delay:.3s}.go #live .hl>.h-sub{animation-delay:.44s}
+.go #live .h-go>.h-btn{animation-name:in-pop;animation-duration:.7s;animation-delay:.6s}.go #live .h-go>.h-more{animation-delay:.74s}
+.go header>a{animation-name:in-down;animation-delay:.5s}.go header nav>*{animation-name:in-down;animation-delay:.6s}.go header nav>*+*{animation-delay:.7s}
+.go #live #scr p{animation-name:in-on;animation-duration:.7s;animation-delay:.85s}.go #live #scr p+p{animation-delay:1s}.go #live #scr p+p+p{animation-delay:1.15s}
+</style><script>(()=>{const r=document.documentElement,c=r.classList;let back=0;try{back=+sessionStorage.getItem('glp')}catch(e){}
+if(location.hash||back||matchMedia('(prefers-reduced-motion:reduce)').matches)return;c.add('wt');let on=0;
+const end=()=>{on=2;c.remove('wt','go')},go=()=>{if(on)return;on=1;c.add('go');c.remove('wt');setTimeout(()=>{if(on===1)end()},2500)};
+/* he is there: a short look at him alone, then the rest. If anything is slow or missing, the words never wait for long */
+const t=setInterval(()=>{if(on)return clearInterval(t);const l=document.getElementById('live');if(l&&l.classList.contains('in')){clearInterval(t);setTimeout(go,750)}},40);
+setTimeout(go,6000);addEventListener('load',()=>setTimeout(()=>{if(!c.contains('lv'))end()},300));
+addEventListener('scroll',()=>{if(scrollY>60&&on<2)end()},{passive:true});addEventListener('keydown',e=>{if(e.key==='Tab'&&on<2)end()})})()</script></head><body>
 <canvas id="set" aria-hidden="true"></canvas>
 
 <style>
