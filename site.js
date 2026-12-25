@@ -346,7 +346,7 @@ function roomGuy(f,m,dt,spin){if(!me)return;gazeStep(dt);light0(6);const S=1.4,t
  rA=clamp(rA+(here?1:-1)*dt/.12);const t=calm?9:rs,q=t-FALL;roomPut=null;fD.m.visible=false;ry=damp(ry,clamp(spin,-1,1),4);
  let L=filmLook(dt,fE);if(Math.abs(ry)>.25)L={x:clamp((L?L.x*.4:0)+ry*1.1,-1,1),y:L?L.y*.6:0};
  if(here&&q<0){/* coming down: arms, legs, wind */const e=t/FALL,h=9*(1-e*e);fE.air(true);fE.m.visible=false;fD.m.visible=fD.ready;roomFall=[.35*Math.sin(e*3.1)*(1-e),top+h+tall*.47,t+.3,.16*Math.sin(e*5)*(1-e),1+.05*e];shadow(.03,top,.03,S*.95,h*.25)}
- else{roomFall=null;if(here&&!rl){rl=true;fTap=false;if(!calm)fE.play('land',true,1.5);else fE.air(false)}if(calm)fE.air(false);
+ else{roomFall=null;if(here&&!rl){rl=true;fTap=false;if(!calm)fE.play('land',true,1);else fE.air(false)}if(calm)fE.air(false);
   const k=calm||q>1||q<0?0:Math.exp(-q*8)*Math.cos(q*16),sy=1-.07*k*ss(0,.03,q),sx=1+.045*k*ss(0,.03,q);
   if(fTap){fTap=false;if(!fE.clip||fE.clip==='idle')fE.play('wave',false,1.15)}
   fE.m.visible=fE.ready&&rA>0;fE.step(dt,L,calm,m);roomPut=[top,sx,sy,0];shadow(.03,top,.03,S*.95,0)}
