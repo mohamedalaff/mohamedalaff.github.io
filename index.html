@@ -164,8 +164,8 @@ dialog{border:0;padding:0;background:#17100d;color:#fff;width:min(94vw,1080px);m
 dialog iframe{width:min(100%,calc(74vh*var(--ar,1.778)));aspect-ratio:var(--ar,1.778);margin:0 auto;border:0;display:block;background:#17100d;color-scheme:light}dialog button{position:absolute;top:8px;right:8px;z-index:2;min-height:44px;padding:0 18px;border:0;border-radius:99px;background:#fff;color:#000;font-weight:650;cursor:pointer}
 </style>
 <section id="cr" class="b g"><h2>I teach AI for digital marketing</h2><p>On Instagram I make short Arabic videos for freelancers, marketers and businesses: AI tools, editing and content workflows you can try the same day.</p>
-<div class="n"><div><b>12.5K</b><span>followers</span></div><div><b>1.8M+</b><span>views across my own 36 reels</span></div><div><b>428K</b><span>views on my top reel</span></div><div><b>14K+</b><span>saves in the last 30 days</span></div></div>
-<div id="rl" tabindex="0" aria-label="Most watched reels"></div><a class="pill" href="https://www.instagram.com/mohamed_alaff/" target="_blank" rel="noopener">Follow @mohamed_alaff</a><small>Instagram figures from 22 December 2026.</small></section>
+<div class="n"><div><b>13.4K<svg class="up" viewBox="0 0 24 24" role="img" aria-label="and growing"><path d="M2 18l7-7 4 4 8.5-9"/><path d="M15 5.5h7v7"/></svg></b><span>followers</span></div><div><b>2.1M+<svg class="up" viewBox="0 0 24 24" role="img" aria-label="and growing"><path d="M2 18l7-7 4 4 8.5-9"/><path d="M15 5.5h7v7"/></svg></b><span>views across my own 38 reels</span></div><div><b>429K<svg class="up" viewBox="0 0 24 24" role="img" aria-label="and growing"><path d="M2 18l7-7 4 4 8.5-9"/><path d="M15 5.5h7v7"/></svg></b><span>views on my top reel</span></div><div><b>19K+<svg class="up" viewBox="0 0 24 24" role="img" aria-label="and growing"><path d="M2 18l7-7 4 4 8.5-9"/><path d="M15 5.5h7v7"/></svg></b><span>saves in the last 30 days</span></div></div>
+<div id="rl" tabindex="0" aria-label="Most watched reels"></div><a class="pill" href="https://www.instagram.com/mohamed_alaff/" target="_blank" rel="noopener">Follow @mohamed_alaff</a><small>Instagram figures from 1 January 2027, and still growing.</small></section>
 <section id="exp" class="b g"><h2>Where I've worked and studied</h2><ul>
 <li><h3>Filmmaker, content creator and AI marketing consultant</h3><p>Freelance, for 10+ brands</p><span>Oct 2018 – now</span></li>
 <li><h3>Art director and senior video editor</h3><p>Nabeeh. Led a team of 15.</p><span>Jan 2025 – Oct 2026</span></li>
@@ -488,6 +488,16 @@ header nav{transition:translate .45s cubic-bezier(.3,.8,.2,1)}
 @media(prefers-reduced-motion:reduce){.hire::before{animation:none!important}}
 </style>
 <script>{const b=document.querySelector('.hire');new IntersectionObserver(e=>{const o=e[0].isIntersecting;b.classList.toggle('at',o);b.parentNode.style.translate=o?b.offsetWidth+8+'px 0':''},{rootMargin:'0px 0px -35% 0px'}).observe(document.querySelector('#contact'))}</script>
+<style>
+/* the figures are still going up: a rising line draws itself beside each one */
+#cr .n b{display:flex;align-items:center;gap:.16em;white-space:nowrap}
+#cr .up{flex:none;width:.5em;height:.5em;fill:none;stroke:#8ff0b0;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+#cr .up path:first-child{stroke-dasharray:30;stroke-dashoffset:0}
+@media(prefers-reduced-motion:no-preference){#cr .n.in .up{animation:up-go 3.4s cubic-bezier(.3,.8,.3,1) infinite}#cr .n.in .up path:first-child{animation:up-line 3.4s cubic-bezier(.4,.6,.3,1) infinite}#cr .n.in .up path+path{animation:up-tip 3.4s ease-out infinite}
+#cr .n>div:nth-child(2) :is(.up,.up path){animation-delay:.25s!important}#cr .n>div:nth-child(3) :is(.up,.up path){animation-delay:.5s!important}#cr .n>div:nth-child(4) :is(.up,.up path){animation-delay:.75s!important}}
+@keyframes up-line{0%{stroke-dashoffset:30}28%,100%{stroke-dashoffset:0}}@keyframes up-tip{0%,18%{opacity:0}30%,100%{opacity:1}}@keyframes up-go{0%,28%{transform:none}38%{transform:translate(8%,-12%)}50%,100%{transform:none}}
+</style>
+<script>new IntersectionObserver(e=>e.forEach(x=>x.target.classList.toggle('in',x.isIntersecting))).observe(document.querySelector('#cr .n'))</script>
 <script src="livedata.js?v=2b9d0138"></script>
 <script src="live.js?v=805ac29b"></script>
 <script src="img.js?v=c590816b"></script>
@@ -495,5 +505,5 @@ header nav{transition:translate .45s cubic-bezier(.3,.8,.2,1)}
 <script src="three.min.js?v=eb854986"></script>
 <script src="film.js?v=626a3af2"></script><script src="guydata.js?v=4bfc2691"></script>
 <script src="guy.js?v=e2053049"></script>
-<script src="site.js?v=921402a2"></script>
+<script src="site.js?v=3d6cd14c"></script>
 </body></html>
